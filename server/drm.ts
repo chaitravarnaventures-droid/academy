@@ -9,8 +9,24 @@ export interface DrmProvider {
   configured(): boolean;
   playbackCredential(input: { assetId: string; watermarkText: string; ttlSeconds: number }): Promise<{ otp: string; playbackInfo: string }>;
   uploadCredentials(title: string): Promise<{ videoId: string; uploadLink: string; fields: Record<string, string> }>;
-  status(assetId: string): Promise<{ status: string; ready: boolean; durationSec: number | null }>;
+  status(assetId: string): Promise<VideoStatus>;
   ping(): Promise<boolean>;
+}
+
+export interface VideoStatus { status: string; ready: boolean; failed: boolean; durationSec: number | null }
+
+/** Normalises VdoCipher's video object into ready / failed / still working. Exported for tests. */
+export function parseVideoStatus(j: any): VideoStatus {
+  const v = j && typeof j === "object" && j.video && typeof j.video === "object" ? j.video : j || {};
+  const status = String(v.status ?? "unknown").trim();
+  const s = status.toLowerCase();
+  const len = Number(v.length ?? v.duration ?? 0);
+  return {
+    status,
+    ready: s === "ready" || s === "processed" || s === "available",
+    failed: /fail|error|invalid|reject/.test(s),
+    durationSec: Number.isFinite(len) && len > 0 ? Math.round(len) : null,
+  };
 }
 
 export function vdocipher(env = process.env): DrmProvider {
@@ -40,9 +56,11 @@ export function vdocipher(env = process.env): DrmProvider {
       };
     },
     async status(assetId) {
-      const j = await call(`/meta/${encodeURIComponent(assetId)}`);
-      const status = String(j.status || "unknown");
-      return { status, ready: status.toLowerCase() === "ready", durationSec: j.length ? Math.round(Number(j.length)) : null };
+      // GET /videos/{id} is the video-details endpoint and carries the processing status
+      // ("Pre-Upload" → "Queued" → "Processing" → "ready"). /meta/{id} does not, which left
+      // finished videos stuck on "processing".
+      const j = await call(`/videos/${encodeURIComponent(assetId)}`);
+      return parseVideoStatus(j);
     },
     async ping() {
       await call(`/videos?page=1&limit=1`);

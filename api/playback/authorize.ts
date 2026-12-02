@@ -16,7 +16,7 @@ const MESSAGES: Record<string, string> = {
   not_published: "This lesson isn't published yet.",
   no_access: "You don't have access to this video.",
   no_video: "No video is attached yet.",
-  video_processing: "This video is still processing.",
+  video_processing: "This video is still being prepared. Please try again in a few minutes.",
   device_limit: "You've reached the limit of 2 devices. Remove one in Devices to continue.",
   concurrent_stream: "Another of your devices is playing right now. Stop it there, then try again.",
   bad_device: "Couldn't identify this device.",

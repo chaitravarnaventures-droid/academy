@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   Activity, ArrowDown, Clapperboard, Instagram, Upload, RefreshCw, CheckCircle2, XCircle, ArrowUp, BarChart3, BookOpen, CalendarDays, ClipboardList, CreditCard, Download, FileText, Film, Flag, GraduationCap, KeyRound, Layers, LayoutDashboard,
-  Megaphone, Plug, Plus, Receipt, RotateCcw, Save, ScrollText, Search, Settings, Shield, Tag, Trash2, Users, Wallet,
+  Megaphone, Play, Plug, Plus, X, Receipt, RotateCcw, Save, ScrollText, Search, Settings, Shield, Tag, Trash2, Users, Wallet,
 } from "lucide-react";
 import { WorkspaceShell, type NavGroup } from "../../design-system/shell";
 import { Button, ButtonLink, Card, EmptyState, ErrorState, Field, Input, Loading, MetricCard, PageHeader, SectionTitle, Segmented, StatusChip, Switch, Table, Td, Textarea, Unavailable } from "../../design-system/ui";
@@ -459,7 +459,7 @@ export const AdminMedia: React.FC = () => {
       x.open("POST", r.uploadLink);
       x.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100));
       x.onload = () => {
-        setMsg(x.status < 300 ? "Uploaded — VdoCipher is processing it. Refresh status in a few minutes." : `Upload failed (${x.status}).`);
+        setMsg(x.status < 300 ? "Uploaded — VdoCipher is processing it. The status updates here on its own; Preview works as soon as VdoCipher finishes." : `Upload failed (${x.status}).`);
         resolve();
       };
       x.onerror = () => {
@@ -474,10 +474,50 @@ export const AdminMedia: React.FC = () => {
     setFile(null);
     q.reload();
   };
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [preview, setPreview] = useState<{ title: string; src: string } | null>(null);
+  const rows = ((q.data as any[]) || []);
+  const waiting = rows.some((m) => ["pending", "uploading", "processing"].includes(m.status) && m.provider_asset_id);
+
+  // Pull the real status from VdoCipher when the vault opens, then every 20 s while anything is still processing.
+  const sync = useCallback(async () => {
+    const r: any = await academyApi("/api/media", { action: "sync" });
+    if (r.ok && Array.isArray(r.results) && r.results.length) {
+      setNotes((n) => ({ ...n, ...Object.fromEntries(r.results.map((x: any) => [x.id, x.error ? "Couldn't check just now" : x.providerStatus ? `VdoCipher: ${x.providerStatus}` : ""])) }));
+      q.reload();
+    }
+  }, []);
+  useEffect(() => {
+    void sync();
+  }, [sync]);
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => void sync(), 20000);
+    return () => clearInterval(t);
+  }, [waiting, sync]);
+
   const refresh = async (m: any) => {
-    await academyApi("/api/media", { action: "status", mediaId: m.id });
+    setBusy(`s:${m.id}`);
+    const r: any = await academyApi("/api/media", { action: "status", mediaId: m.id });
+    setBusy(null);
+    setNotes((n) => ({ ...n, [m.id]: r.ok ? `VdoCipher: ${r.providerStatus}` : r.message || "Couldn't check the status." }));
     q.reload();
   };
+  const openPreview = async (m: any) => {
+    setBusy(`p:${m.id}`);
+    const r: any = await academyApi("/api/media", { action: "preview", mediaId: m.id });
+    setBusy(null);
+    q.reload();
+    if (!r.ok) return setNotes((n) => ({ ...n, [m.id]: r.message || "Preview isn't available yet." }));
+    setPreview({ title: m.title, src: `https://player.vdocipher.com/v2/?otp=${encodeURIComponent(r.otp)}&playbackInfo=${encodeURIComponent(r.playbackInfo)}` });
+  };
+  useEffect(() => {
+    if (!preview) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setPreview(null);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [preview]);
   return (
     <RoleGate role="content_editor">
       <PageHeader title="Media Vault" sub="Lesson and Director's Room videos, stored and streamed by VdoCipher with DRM. Never in public storage." actions={
@@ -495,10 +535,38 @@ export const AdminMedia: React.FC = () => {
         {msg && <p role="status" className="text-[13px] mt-3" style={{ color: "var(--sos-text-2)" }}>{msg}</p>}
       </Card>
       <Q q={q}>
-        {(q.data as any[])?.length ? (
-          <Table head={["Title", "Status", "Length", "Added", ""]}>{(q.data as any[]).map((m) => <tr key={m.id}><Td>{m.title}<span className="block text-[11.5px] sos-tabular" style={{ color: "var(--sos-text-3)" }}>{m.provider_asset_id}</span></Td><Td><Chip s={m.status} /></Td><Td className="sos-tabular">{m.duration_sec ? `${Math.floor(m.duration_sec / 60)}:${String(m.duration_sec % 60).padStart(2, "0")}` : "—"}</Td><Td>{formatDate(m.created_at)}</Td><Td className="text-right">{m.status !== "ready" && <Button size="sm" onClick={() => refresh(m)} icon={<RefreshCw className="w-4 h-4" />}>Refresh</Button>}</Td></tr>)}</Table>
+        {rows.length ? (
+          <Table head={["Title", "Status", "Length", "Added", ""]}>{rows.map((m) => (
+            <tr key={m.id}>
+              <Td>{m.title}<span className="block text-[11.5px] sos-tabular" style={{ color: "var(--sos-text-3)" }}>{m.provider_asset_id}</span></Td>
+              <Td><Chip s={m.status} />{notes[m.id] && m.status !== "ready" && <span className="block text-[11.5px] mt-1" style={{ color: "var(--sos-text-3)" }}>{notes[m.id]}</span>}</Td>
+              <Td className="sos-tabular">{m.duration_sec ? `${Math.floor(m.duration_sec / 60)}:${String(m.duration_sec % 60).padStart(2, "0")}` : "—"}</Td>
+              <Td>{formatDate(m.created_at)}</Td>
+              <Td className="text-right whitespace-nowrap">
+                <span className="inline-flex items-center gap-2">
+                  {m.status !== "ready" && <Button size="sm" tone="ghost" onClick={() => refresh(m)} busy={busy === `s:${m.id}`} icon={<RefreshCw className="w-4 h-4" />}>Check status</Button>}
+                  {m.provider_asset_id && <Button size="sm" tone={m.status === "ready" ? "primary" : "soft"} onClick={() => openPreview(m)} busy={busy === `p:${m.id}`} icon={<Play className="w-4 h-4" />}>Preview</Button>}
+                </span>
+              </Td>
+            </tr>
+          ))}</Table>
         ) : <EmptyState icon={<Film className="w-5 h-5" />} title="No videos yet" body="Upload the first lesson video above." />}
       </Q>
+      {preview && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={`Preview: ${preview.title}`}>
+          <div className="absolute inset-0 bg-black/70" onClick={() => setPreview(null)} />
+          <div className="relative w-full max-w-[960px] sos-card p-3 md:p-4" style={{ background: "var(--sos-surface)" }}>
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <p className="font-semibold truncate" style={{ color: "var(--sos-text-1)" }}>Preview · {preview.title}</p>
+              <button type="button" onClick={() => setPreview(null)} className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: "var(--sos-surface-2)", color: "var(--sos-text-1)" }} aria-label="Close preview"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="relative w-full overflow-hidden rounded-[14px] bg-black" style={{ aspectRatio: "16 / 9" }}>
+              <iframe src={preview.src} title={`Preview: ${preview.title}`} className="absolute inset-0 w-full h-full border-0" allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin" />
+            </div>
+            <p className="text-[12px] mt-2" style={{ color: "var(--sos-text-3)" }}>Streamed through the same DRM player students use, with a PREVIEW watermark. This doesn't count as a student device or stream.</p>
+          </div>
+        </div>
+      )}
     </RoleGate>
   );
 };
