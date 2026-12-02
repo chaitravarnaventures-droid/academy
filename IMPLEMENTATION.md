@@ -1,16 +1,43 @@
-# Academy implementation checklist
+# Implementation status
 
-- [x] Recover independent Academy checkout and build initial UI locally.
-- [x] Apply catalog, lesson, enrollment and notebook migration to Academy Supabase.
-- [x] Verify four programs, 146 unpublished draft records and anonymous lesson SELECT denial.
-- [ ] Integrate Studio OS final cascade, system theme, Aura, motion and accessibility.
-- [ ] Finish public catalog, program pages and SEO.
-- [ ] Implement and verify authentication and role administration.
-- [ ] Finish student learning, progress, notebooks, assignments and certificates.
-- [ ] Finish admin course, lesson, student and enrollment management.
-- [ ] Implement memberships, purchase lifecycle and verified payment integration.
-- [ ] Implement DRM entitlement, watermarking, device limits and playback leases.
-- [ ] Finish audit, security, notifications, marketing and analytics.
-- [ ] Exercise authenticated isolation and admin authorization with separate identities.
-- [ ] Inspect all modules and appearance modes on desktop, tablet and mobile.
-- [ ] Deploy verified application and verify public, student and admin routes.
+Legend: ✅ done & verified · 🟡 built, needs a provider/credentials · ⬜ not started
+
+## Foundation
+- ✅ Independent repo, Supabase project and Vercel project verified before writes
+- ✅ Design system inherited from Studio OS (tokens, rail, active pill, jelly buttons, sheen, glass, dialogs, themed select)
+- ✅ Light / Dark / System + independent Aura, no flash on load, `academy:` storage keys, portals inherit theme
+- ✅ Screenshot QA: public, Learning OS and Admin OS in light, dark and Aura at 1440 / 1280 / 390 px (backend mocked in the sandbox)
+
+## Database & security
+- ✅ Schema (35 tables), RLS on every table, role table, audit triggers, guards on submissions/profiles
+- ✅ 26 RLS checks passed in real role contexts (anon, two students) — tests/rls.sql
+- ✅ Security advisor: one intentional warning (public certificate verification)
+- ✅ 4 programs / 146 planned lessons seeded; nothing published
+
+## Public site
+- ✅ Home, programs, program detail (curriculum, structured data without ratings), instructor, membership, pricing, waitlist (UTM capture, consent), verify certificate, contact
+- 🟡 Legal pages: placeholder "under legal review" — must be finalised before any sale
+- ⬜ Real trailer, portrait and approved stills (editable slots in place)
+- ⬜ Sitemap (needs the final domain)
+
+## Accounts
+- ✅ Sign up (generic responses, no enumeration), sign in, forgot/reset password, safe redirects, sign out
+- ✅ Demo student + demo admin accounts
+- ⬜ Social sign-in, MFA enforcement for admins (enable in Supabase Auth settings)
+
+## Learning OS
+- ✅ Overview with onboarding, my/explore courses, course view with progress, lesson page, private notebook (autosave, search, delete with confirm), assignments, certificates, notifications, billing, devices, account & appearance, deletion request, support
+- 🟡 Video playback: locked until DRM is verified; lesson notes/exercise render when published
+- ⬜ Assignment submission form & file uploads (tables + RLS ready)
+
+## Admin OS
+- ✅ Overview (live counts only), course builder (details, pricing/access with sale guard, modules & lessons add/rename/reorder/publish/unpublish/delete with confirms, lesson notes & exercise, unsaved-change warning), media list, publishing calendar, students (search, pagination), student detail (grant/revoke access, roles, suspend), enrollments, assignment review list, certificates (revoke), memberships, orders (CSV), refunds, coupons, waitlist (CSV), analytics (defined denominators), security, audit log (filters, pagination), integrations status, feature flags
+- ⬜ Grading UI, certificate issuance automation, notification sending
+
+## Commerce & playback (fail closed)
+- 🟡 Razorpay abstraction: order creation, payment & webhook signature verification (unit-tested); endpoints return 503
+- 🟡 DRM abstraction (VdoCipher OTP + masked watermark); endpoint returns 503
+- ⬜ Order → payment → entitlement transaction, refunds, subscriptions lifecycle, device/lease enforcement — after provider accounts are verified
+
+## Not production-ready until
+Legal pages final · Razorpay verified & webhooks tested · DRM verified · real lessons published · admin MFA on.
