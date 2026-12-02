@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "./design-system/studio-os.css";
+@import "./design-system/dialogs.css";
+
+/* Academy base: the whole document is a Studio OS root (tokens on <html>). */
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--sos-canvas-gradient, var(--sos-canvas));
+  color: var(--sos-text-1);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+:focus-visible { outline: 2px solid var(--sos-primary); outline-offset: 2px; border-radius: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+::selection { background: color-mix(in srgb, var(--sos-primary) 30%, transparent); }
+details > summary::-webkit-details-marker { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Text on the primary accent: white on the light theme's deep violet, near-black on the
+   dark theme's light violet (white on #AA99FA is ~2.4:1 — fails WCAG AA). */
+.studio-os-root { --academy-on-primary: #FFFFFF; }
+.studio-os-root.studio-os-dark { --academy-on-primary: #160F2E; }
+.academy-on-primary, .sos-glow-primary { color: var(--academy-on-primary) !important; }
+
+/* Aura: the fields sit at z -1 inside <html>; keep <body> clear so they show through. */
+.studio-os-root.studio-os-aura { background: var(--sos-canvas); }
+.studio-os-root.studio-os-aura body { background: transparent; }
+.studio-os-aura header nav[aria-label="Primary"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.studio-os-aura aside nav, .studio-os-aura aside header { -webkit-backdrop-filter: none; backdrop-filter: none; }
