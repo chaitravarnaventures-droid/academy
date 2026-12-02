@@ -5,8 +5,8 @@
  * → concurrency lease (1) → provider asset ready → short-lived OTP → audit.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { vdocipher } from "../../server/drm";
-import { bearer, send } from "../../server/http";
+import { vdocipher } from "../../server/drm.js";
+import { bearer, send } from "../../server/http.js";
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });

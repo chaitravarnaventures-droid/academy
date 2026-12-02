@@ -6,8 +6,8 @@
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
-import { razorpay } from "../../server/payments";
-import { bearer, rawBody, send } from "../../server/http";
+import { razorpay } from "../../server/payments.js";
+import { bearer, rawBody, send } from "../../server/http.js";
 
 const Body = z.object({ courseSlug: z.string().regex(/^[a-z0-9-]{1,80}$/), couponCode: z.string().max(40).optional() });
 

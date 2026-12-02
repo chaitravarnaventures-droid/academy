@@ -3,8 +3,8 @@
  * Idempotency: payment_events has unique(provider, event_id); duplicates are acknowledged.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { razorpay } from "../../server/payments";
-import { rawBody, send } from "../../server/http";
+import { razorpay } from "../../server/payments.js";
+import { rawBody, send } from "../../server/http.js";
 
 export const config = { api: { bodyParser: false } };
 

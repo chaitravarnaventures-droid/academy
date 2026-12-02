@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
-import { razorpay } from "../server/payments";
-import { watermarkFor } from "../server/drm";
+import { razorpay } from "../server/payments.js";
+import { watermarkFor } from "../server/drm.js";
 
 const env = { RAZORPAY_KEY_ID: "rzp_test_x", RAZORPAY_KEY_SECRET: "secret_k", RAZORPAY_WEBHOOK_SECRET: "whsec" } as any;
 describe("razorpay signatures", () => {
