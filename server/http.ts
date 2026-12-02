@@ -8,6 +8,9 @@ export function send(res: ServerResponse, status: number, body: unknown) {
 }
 
 export async function rawBody(req: IncomingMessage, limit = 256_000): Promise<string> {
+  const pre = (req as any).body;
+  if (typeof pre === "string") return pre;
+  if (pre && typeof pre === "object") return JSON.stringify(pre);
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const c of req) {
@@ -16,6 +19,14 @@ export async function rawBody(req: IncomingMessage, limit = 256_000): Promise<st
     chunks.push(c as Buffer);
   }
   return Buffer.concat(chunks).toString("utf8");
+}
+
+export async function jsonBody<T = any>(req: IncomingMessage, limit = 8192): Promise<T | null> {
+  try {
+    return JSON.parse(await rawBody(req, limit)) as T;
+  } catch {
+    return null;
+  }
 }
 
 export const bearer = (req: IncomingMessage) => {

@@ -3,7 +3,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { backendConfigured, supabase } from "./supabase";
 
 export type Role = "super_admin" | "content_editor" | "instructor" | "finance_admin";
-export interface Profile { id: string; display_name: string | null; theme_mode: string; aura: boolean; suspended_at: string | null; marketing_opt_in: boolean; deletion_requested_at: string | null }
+export interface Profile { id: string; display_name: string | null; theme_mode: string; aura: boolean; suspended_at: string | null; marketing_opt_in: boolean; deletion_requested_at: string | null; instagram_username?: string | null; instagram_status?: string; instagram_verified_until?: string | null }
 
 interface AuthState {
   ready: boolean;
@@ -34,7 +34,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     // Roles come from the trusted user_roles table (RLS: own rows only), never from metadata.
     const [p, r] = await Promise.all([
-      supabase.from("profiles").select("id, display_name, theme_mode, aura, suspended_at, marketing_opt_in, deletion_requested_at").eq("id", s.user.id).maybeSingle(),
+      supabase.from("profiles").select("id, display_name, theme_mode, aura, suspended_at, marketing_opt_in, deletion_requested_at, instagram_username, instagram_status, instagram_verified_until").eq("id", s.user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", s.user.id),
     ]);
     setProfile((p.data as Profile) || null);

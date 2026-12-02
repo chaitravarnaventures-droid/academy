@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  Award, Bell, BookOpen, Compass, CreditCard, FileText, FolderOpen, Gauge, HelpCircle, LifeBuoy, Lock, MonitorSmartphone, NotebookPen, PlayCircle, Plus, Search, Trash2, User,
+  Award, Bell, Clapperboard, Instagram, BookOpen, Compass, CreditCard, FileText, FolderOpen, Gauge, HelpCircle, LifeBuoy, Lock, MonitorSmartphone, NotebookPen, PlayCircle, Plus, Search, Trash2, User,
 } from "lucide-react";
 import { WorkspaceShell, type NavGroup } from "../../design-system/shell";
 import { Button, ButtonLink, Card, EmptyState, ErrorState, Field, Input, Loading, PageHeader, ProgressBar, SectionTitle, StatusChip, Switch, Table, Td, Textarea, Unavailable } from "../../design-system/ui";
@@ -11,7 +11,8 @@ import { useAuth } from "../../lib/auth";
 import { db } from "../../lib/supabase";
 import { listCourses, myLearning, type CourseWithCurriculum, type LessonRow } from "../../lib/api";
 import { hasCourseAccess, canOpenLesson } from "../../lib/entitlements";
-import { courseProgress } from "../../lib/completion";
+import { autoComplete, canMarkComplete, courseProgress, mergeHeartbeat, watchedRatio } from "../../lib/completion";
+import { ProtectedPlayer } from "../../design-system/ProtectedPlayer";
 import { formatDate, formatDateTime, formatMoney, plural } from "../../lib/format";
 import { useSeo } from "../public/PublicLayout";
 
@@ -61,6 +62,7 @@ export const LearnLayout: React.FC = () => {
       { to: "/learn/assignments", label: "Assignments", icon: <FileText /> },
     ] },
     { label: "Your studio", items: [
+      { to: "/learn/room", label: "Director's Room", icon: <Clapperboard /> },
       { to: "/learn/notebook", label: "Director's Notebook", icon: <NotebookPen /> },
       { to: "/learn/resources", label: "Resource library", icon: <FolderOpen /> },
       { to: "/learn/certificates", label: "Certificates", icon: <Award /> },
@@ -276,13 +278,17 @@ export const LearnLesson: React.FC = () => {
   return (
     <div className="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
       <div className="space-y-4 min-w-0">
-        <div className="sos-card aspect-video overflow-hidden flex items-center justify-center text-center p-6" style={{ background: "#0B0B0F", borderColor: "transparent" }}>
-          <div className="text-white/80 max-w-md">
-            <Lock className="w-8 h-8 mx-auto mb-2" />
-            <p className="text-[15px] font-semibold">{allowed ? "Protected playback isn't switched on yet" : "This lesson is locked"}</p>
-            <p className="text-[13px] text-white/60 mt-1">{allowed ? "Lesson video plays through a DRM provider with a personal watermark. It goes live once the provider is verified." : l.status === "published" ? "Enrol in this program to watch." : "This lesson is still in production."}</p>
+        {allowed ? (
+          <LessonPlayer lessonId={l.id} />
+        ) : (
+          <div className="sos-card aspect-video overflow-hidden flex items-center justify-center text-center p-6" style={{ background: "#0B0B0F", borderColor: "transparent" }}>
+            <div className="text-white/80 max-w-md">
+              <Lock className="w-8 h-8 mx-auto mb-2" />
+              <p className="text-[15px] font-semibold">This lesson is locked</p>
+              <p className="text-[13px] text-white/60 mt-1">{l.status === "published" ? "Enrol in this program to watch." : "This lesson is still in production."}</p>
+            </div>
           </div>
-        </div>
+        )}
         <div>
           <p className="text-[12.5px] font-semibold" style={{ color: "var(--sos-text-3)" }}>Lesson {l.position} · {c.title}</p>
           <h1 className="sos-display text-[26px] md:text-[30px] font-semibold" style={{ color: "var(--sos-text-1)" }}>{l.title}</h1>
@@ -314,6 +320,49 @@ export const LearnLesson: React.FC = () => {
           </ol>
         </Card>
       </aside>
+    </div>
+  );
+};
+
+/** Player + progress: observed watch time only; complete once 80% is watched (or there's no video). */
+const LessonPlayer: React.FC<{ lessonId: string }> = ({ lessonId }) => {
+  const { user } = useAuth();
+  const [prog, setProg] = useState<{ position_sec: number; watched_sec: number; duration_sec: number | null; completed_at: string | null } | null>(null);
+  const [noVideo, setNoVideo] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    db().from("lesson_progress").select("position_sec, watched_sec, duration_sec, completed_at").eq("lesson_id", lessonId).maybeSingle().then(({ data }) => setProg(data || null));
+  }, [lessonId]);
+  const onWatch = useCallback(async (beat: { position_sec: number; elapsed_sec: number; duration_sec: number | null }) => {
+    setProg((p) => {
+      const next = { ...mergeHeartbeat(p || { position_sec: 0, watched_sec: 0 }, beat), duration_sec: beat.duration_sec ?? p?.duration_sec ?? null, completed_at: p?.completed_at ?? null };
+      if (autoComplete(next.watched_sec, next.duration_sec) && !next.completed_at) next.completed_at = new Date().toISOString();
+      void db().from("lesson_progress").upsert({ user_id: user!.id, lesson_id: lessonId, ...next }, { onConflict: "user_id,lesson_id" });
+      return next;
+    });
+  }, [lessonId, user]);
+  const complete = async () => {
+    setBusy(true);
+    const next = { position_sec: prog?.position_sec || 0, watched_sec: prog?.watched_sec || 0, duration_sec: prog?.duration_sec ?? null, completed_at: new Date().toISOString() };
+    const { error } = await db().from("lesson_progress").upsert({ user_id: user!.id, lesson_id: lessonId, ...next }, { onConflict: "user_id,lesson_id" });
+    setBusy(false);
+    if (!error) setProg(next);
+  };
+  const ratio = watchedRatio(prog?.watched_sec || 0, prog?.duration_sec);
+  const canComplete = noVideo || canMarkComplete(prog?.watched_sec || 0, prog?.duration_sec);
+  return (
+    <div className="space-y-3">
+      <ProtectedPlayer itemId={lessonId} onWatch={onWatch} onUnavailable={(code) => code === "no_video" && setNoVideo(true)} />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex-1 min-w-[180px]"><ProgressBar value={prog?.completed_at ? 100 : Math.round(ratio * 100)} label="Watched" /></div>
+        {prog?.completed_at ? (
+          <StatusChip tone="ok">Completed</StatusChip>
+        ) : (
+          <Button size="sm" tone={canComplete ? "primary" : "soft"} disabled={!canComplete} busy={busy} onClick={complete} title={canComplete ? undefined : "Watch at least 80% of the video first"}>
+            Mark complete
+          </Button>
+        )}
+      </div>
     </div>
   );
 };
@@ -534,11 +583,19 @@ export const LearnAccount: React.FC = () => {
   const { user, profile, refresh } = useAuth();
   const [name, setName] = useState(profile?.display_name || "");
   const [optIn, setOptIn] = useState(!!profile?.marketing_opt_in);
+  const [ig, setIg] = useState((profile as any)?.instagram_username || "");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const save = async () => {
     setBusy(true);
-    const { error } = await db().from("profiles").update({ display_name: name.trim().slice(0, 120), marketing_opt_in: optIn }).eq("id", user!.id);
+    const handle = ig.trim().replace(/^@/, "").toLowerCase();
+    if (handle && !/^[a-z0-9._]{1,30}$/.test(handle)) {
+      setBusy(false);
+      return setMsg("Instagram usernames use letters, numbers, dots and underscores (max 30).");
+    }
+    const patch: any = { display_name: name.trim().slice(0, 120), marketing_opt_in: optIn };
+    if (handle !== ((profile as any)?.instagram_username || "")) patch.instagram_username = handle || null;
+    const { error } = await db().from("profiles").update(patch).eq("id", user!.id);
     setBusy(false);
     setMsg(error ? "Couldn't save." : "Saved.");
     void refresh();
@@ -557,6 +614,14 @@ export const LearnAccount: React.FC = () => {
           <SectionTitle title="Profile" as="h3" />
           <Field label="Display name">{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />}</Field>
           <Field label="Email">{(id) => <Input id={id} value={user?.email || ""} readOnly disabled />}</Field>
+          <Field label="Instagram username" hint="Subscribed to @notshaam on Instagram? Add your username and we'll verify it by hand to unlock the Director's Room.">
+            {(id) => (
+              <div className="flex items-center gap-2">
+                <Input id={id} value={ig} onChange={(e) => setIg(e.target.value)} placeholder="yourhandle" autoCapitalize="none" autoCorrect="off" maxLength={31} />
+                <InstagramStatus />
+              </div>
+            )}
+          </Field>
           <div className="flex items-center justify-between gap-3">
             <span className="text-[14px]" style={{ color: "var(--sos-text-2)" }}>Occasional Academy news by email</span>
             <Switch checked={optIn} onChange={setOptIn} label="Academy news" />
@@ -572,6 +637,65 @@ export const LearnAccount: React.FC = () => {
           </div>
         </Card>
       </div>
+    </>
+  );
+};
+
+const InstagramStatus: React.FC = () => {
+  const { profile } = useAuth();
+  const p: any = profile || {};
+  if (!p.instagram_username) return null;
+  if (p.instagram_status === "verified" && p.instagram_verified_until && new Date(p.instagram_verified_until) > new Date()) return <StatusChip tone="ok">Verified</StatusChip>;
+  if (p.instagram_status === "not_found") return <StatusChip tone="danger">Not found</StatusChip>;
+  return <StatusChip tone="warn">Pending</StatusChip>;
+};
+
+// ───────────────────────────────────────────── Director's Room (Instagram subscribers)
+export const LearnRoom: React.FC = () => {
+  const { profile } = useAuth();
+  const p: any = profile || {};
+  const verified = p.instagram_status === "verified" && p.instagram_verified_until && new Date(p.instagram_verified_until) > new Date();
+  const [items, setItems] = useState<any[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => {
+    db().from("room_items").select("id, title, body_md, kind, media_id, created_at").eq("published", true).order("position").then(({ data }) => setItems(data || []));
+  }, []);
+  return (
+    <>
+      <PageHeader eyebrow="For Instagram subscribers" title="The Director's Room" sub="Exclusive tips, breakdowns and behind-the-scenes for subscribers of @notshaam. Separate from the Academy programs." />
+      {!verified ? (
+        <Card className="flex flex-col md:flex-row gap-5 md:items-center">
+          <span className="w-12 h-12 rounded-[16px] shrink-0 flex items-center justify-center" style={{ background: "var(--sos-violet-soft)", color: "var(--sos-primary)" }}><Instagram className="w-5 h-5" /></span>
+          <div className="flex-1">
+            <p className="text-[16px] font-semibold" style={{ color: "var(--sos-text-1)" }}>{p.instagram_status === "pending" ? "We're checking your subscription" : p.instagram_status === "not_found" ? "We couldn't find your subscription" : "Unlock with your Instagram subscription"}</p>
+            <p className="text-[14px] mt-1" style={{ color: "var(--sos-text-2)" }}>
+              {p.instagram_status === "pending" ? `We'll confirm @${p.instagram_username} against our subscriber list, usually within a day.` : p.instagram_status === "not_found" ? `@${p.instagram_username} isn't in our subscriber list. Subscribe on Instagram, then check your username in Account.` : "Subscribe to @notshaam on Instagram, then add your Instagram username in Account. Access is re-checked every 30 days."}
+            </p>
+          </div>
+          <div className="flex gap-2 shrink-0">
+            <ButtonLink href="https://www.instagram.com/notshaam/" target="_blank" rel="noopener noreferrer" size="sm">Open Instagram ↗</ButtonLink>
+            <ButtonLink href="/learn/account" size="sm" tone="primary">Add username</ButtonLink>
+          </div>
+        </Card>
+      ) : items === null ? (
+        <Loading />
+      ) : items.length === 0 ? (
+        <EmptyState icon={<Clapperboard className="w-5 h-5" />} title="New drops are on the way" body={`You're verified until ${formatDate(p.instagram_verified_until)}.`} />
+      ) : (
+        <div className="space-y-3">
+          <p className="text-[13px]" style={{ color: "var(--sos-text-3)" }}>Verified until {formatDate(p.instagram_verified_until)}.</p>
+          <div className="grid md:grid-cols-2 gap-4">
+            {items.map((it) => (
+              <Card key={it.id} className="space-y-3">
+                <StatusChip tone="info">{String(it.kind).replace(/_/g, " ")}</StatusChip>
+                <p className="text-[17px] font-semibold" style={{ color: "var(--sos-text-1)" }}>{it.title}</p>
+                {it.media_id && (open === it.id ? <ProtectedPlayer itemId={it.id} /> : <Button size="sm" tone="primary" icon={<PlayCircle className="w-4 h-4" />} onClick={() => setOpen(it.id)}>Watch</Button>)}
+                {it.body_md && <p className="text-[14px] whitespace-pre-wrap" style={{ color: "var(--sos-text-2)" }}>{it.body_md}</p>}
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
     </>
   );
 };

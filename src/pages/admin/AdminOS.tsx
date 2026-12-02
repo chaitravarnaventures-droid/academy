@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  Activity, ArrowDown, ArrowUp, BarChart3, BookOpen, CalendarDays, ClipboardList, CreditCard, Download, FileText, Film, Flag, GraduationCap, KeyRound, Layers, LayoutDashboard,
+  Activity, ArrowDown, Clapperboard, Instagram, Upload, RefreshCw, CheckCircle2, XCircle, ArrowUp, BarChart3, BookOpen, CalendarDays, ClipboardList, CreditCard, Download, FileText, Film, Flag, GraduationCap, KeyRound, Layers, LayoutDashboard,
   Megaphone, Plug, Plus, Receipt, RotateCcw, Save, ScrollText, Search, Settings, Shield, Tag, Trash2, Users, Wallet,
 } from "lucide-react";
 import { WorkspaceShell, type NavGroup } from "../../design-system/shell";
@@ -12,6 +12,7 @@ import { useAuth, type Role } from "../../lib/auth";
 import { db } from "../../lib/supabase";
 import { formatDate, formatDateTime, formatMoney, plural } from "../../lib/format";
 import { useSeo } from "../public/PublicLayout";
+import { academyApi } from "../../design-system/ProtectedPlayer";
 
 // ───────────────────────────────────────────── helpers
 function useQuery<T>(fn: () => PromiseLike<{ data: T | null; error: any }>, deps: React.DependencyList = []) {
@@ -77,10 +78,12 @@ export const AdminLayout: React.FC = () => {
     { label: "Content", items: [
       { to: "/admin/courses", label: "Courses", icon: <BookOpen /> },
       { to: "/admin/media", label: "Media Vault", icon: <Film /> },
+      { to: "/admin/room", label: "Director's Room", icon: <Clapperboard /> },
       { to: "/admin/calendar", label: "Publishing calendar", icon: <CalendarDays /> },
     ] },
     { label: "Learners", items: [
       { to: "/admin/students", label: "Students", icon: <Users /> },
+      { to: "/admin/instagram", label: "Instagram check", icon: <Instagram /> },
       { to: "/admin/enrollments", label: "Enrollments", icon: <Layers /> },
       { to: "/admin/assignments", label: "Assignments", icon: <ClipboardList /> },
       { to: "/admin/certificates", label: "Certificates", icon: <GraduationCap /> },
@@ -383,14 +386,20 @@ const LessonEditor: React.FC<{ lesson: any; onSaved: () => void }> = ({ lesson, 
   const [l, setL] = useState(lesson);
   const [content, setContent] = useState<{ body_md: string; exercise_md: string }>({ body_md: "", exercise_md: "" });
   const [busy, setBusy] = useState(false);
+  const [media, setMedia] = useState<any[]>([]);
+  const [mediaId, setMediaId] = useState("");
   useEffect(() => {
     db().from("lesson_content").select("body_md, exercise_md").eq("lesson_id", lesson.id).maybeSingle().then(({ data }) => data && setContent(data));
+    db().from("media_assets").select("id, title, status").neq("status", "archived").order("created_at", { ascending: false }).then(({ data }) => setMedia(data || []));
+    db().from("lesson_media").select("media_id").eq("lesson_id", lesson.id).maybeSingle().then(({ data }) => setMediaId(data?.media_id || ""));
   }, [lesson.id]);
   const save = async () => {
     setBusy(true);
     const s = db();
     await s.from("lessons").update({ title: l.title, description: l.description, objective: l.objective, est_minutes: l.est_minutes || null, is_free_preview: l.is_free_preview }).eq("id", l.id);
     await s.from("lesson_content").upsert({ lesson_id: l.id, ...content });
+    if (mediaId) await s.from("lesson_media").upsert({ lesson_id: l.id, media_id: mediaId });
+    else await s.from("lesson_media").delete().eq("lesson_id", l.id);
     setBusy(false);
     onSaved();
   };
@@ -400,6 +409,12 @@ const LessonEditor: React.FC<{ lesson: any; onSaved: () => void }> = ({ lesson, 
       <Field label="Learning objective">{(id) => <Input id={id} value={l.objective || ""} onChange={(e) => setL({ ...l, objective: e.target.value })} style={{ background: "var(--sos-surface)" }} />}</Field>
       <Field label="Estimated minutes">{(id) => <Input id={id} inputMode="numeric" value={l.est_minutes ?? ""} onChange={(e) => setL({ ...l, est_minutes: e.target.value ? Math.max(1, Math.floor(Number(e.target.value))) : null })} style={{ background: "var(--sos-surface)" }} />}</Field>
       <div className="flex items-center justify-between pt-6"><span className="text-[14px]" style={{ color: "var(--sos-text-2)" }}>Free preview</span><Switch checked={!!l.is_free_preview} onChange={(v) => setL({ ...l, is_free_preview: v })} label="Free preview" /></div>
+      <Field label="Video (from the Media Vault)" className="md:col-span-2">{(id) => (
+        <ThemedSelect id={id} value={mediaId} onChange={(e: any) => setMediaId(e.target.value)} className="w-full h-11 px-3 rounded-[14px] border text-[14px]" style={{ background: "var(--sos-surface)", borderColor: "var(--sos-border)", color: "var(--sos-text-1)" }}>
+          <option value="">No video</option>
+          {media.map((m) => <option key={m.id} value={m.id}>{m.title}{m.status !== "ready" ? ` (${m.status})` : ""}</option>)}
+        </ThemedSelect>
+      )}</Field>
       <Field label="Lesson notes (shown to students with access)" className="md:col-span-2">{(id) => <Textarea id={id} value={content.body_md} onChange={(e) => setContent({ ...content, body_md: e.target.value })} style={{ background: "var(--sos-surface)" }} />}</Field>
       <Field label="Practical exercise" className="md:col-span-2">{(id) => <Textarea id={id} value={content.exercise_md} onChange={(e) => setContent({ ...content, exercise_md: e.target.value })} style={{ background: "var(--sos-surface)" }} />}</Field>
       <div className="md:col-span-2 flex justify-end"><Button tone="primary" size="sm" busy={busy} onClick={save} icon={<Save className="w-4 h-4" />}>Save lesson</Button></div>
@@ -407,21 +422,176 @@ const LessonEditor: React.FC<{ lesson: any; onSaved: () => void }> = ({ lesson, 
   );
 };
 
-// ───────────────────────────────────────────── media
+// ───────────────────────────────────────────── media (VdoCipher)
 export const AdminMedia: React.FC = () => {
-  const q = useQuery(() => db().from("media_assets").select("id, title, provider, status, duration_sec, created_at").order("created_at", { ascending: false }), []);
+  const q = useQuery(() => db().from("media_assets").select("id, title, provider, provider_asset_id, status, duration_sec, created_at").order("created_at", { ascending: false }), []);
+  const [title, setTitle] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [msg, setMsg] = useState("");
+  const [conn, setConn] = useState<"" | "checking" | "ok" | "fail">("");
+
+  const ping = async () => {
+    setConn("checking");
+    const r: any = await academyApi("/api/media", { action: "ping" });
+    setConn(r.ok ? "ok" : "fail");
+  };
+  useEffect(() => {
+    void ping();
+  }, []);
+
+  const upload = async () => {
+    if (!file || !title.trim()) return;
+    if (!/^video\//.test(file.type)) return setMsg("Choose a video file.");
+    setMsg("");
+    setProgress(0);
+    const r: any = await academyApi("/api/media", { action: "upload", title: title.trim() });
+    if (!r.ok) {
+      setProgress(null);
+      return setMsg(r.message || "Couldn't start the upload.");
+    }
+    // Direct browser → storage upload (the video never passes through our server).
+    const form = new FormData();
+    Object.entries(r.fields as Record<string, string>).forEach(([k, v]) => form.append(k, v));
+    form.append("file", file);
+    await new Promise<void>((resolve) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", r.uploadLink);
+      x.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100));
+      x.onload = () => {
+        setMsg(x.status < 300 ? "Uploaded — VdoCipher is processing it. Refresh status in a few minutes." : `Upload failed (${x.status}).`);
+        resolve();
+      };
+      x.onerror = () => {
+        setMsg("Upload failed — check your connection.");
+        resolve();
+      };
+      x.send(form);
+    });
+    await academyApi("/api/media", { action: "status", mediaId: r.mediaId });
+    setProgress(null);
+    setTitle("");
+    setFile(null);
+    q.reload();
+  };
+  const refresh = async (m: any) => {
+    await academyApi("/api/media", { action: "status", mediaId: m.id });
+    q.reload();
+  };
   return (
-    <>
-      <PageHeader title="Media Vault" sub="Protected lesson video lives with the DRM provider; this lists the references." />
-      <Unavailable title="DRM provider not connected" body={<><p>Uploads, encoding status and protected playback need a verified DRM provider (VdoCipher is the planned choice). Add its API secret in the Vercel project settings — never in this app — and the upload flow switches on.</p><p>Protected video is never stored in public storage.</p></>} />
-      <div className="mt-4">
-        <Q q={q}>
-          {(q.data as any[])?.length ? (
-            <Table head={["Title", "Provider", "Status", "Added"]}>{(q.data as any[]).map((m) => <tr key={m.id}><Td>{m.title}</Td><Td>{m.provider}</Td><Td><Chip s={m.status} /></Td><Td>{formatDate(m.created_at)}</Td></tr>)}</Table>
-          ) : <EmptyState icon={<Film className="w-5 h-5" />} title="No media yet" />}
-        </Q>
-      </div>
-    </>
+    <RoleGate role="content_editor">
+      <PageHeader title="Media Vault" sub="Lesson and Director's Room videos, stored and streamed by VdoCipher with DRM. Never in public storage." actions={
+        <span className="inline-flex items-center gap-2">
+          {conn === "ok" ? <StatusChip tone="ok" icon={<CheckCircle2 className="w-3.5 h-3.5" />}>VdoCipher connected</StatusChip> : conn === "fail" ? <StatusChip tone="danger" icon={<XCircle className="w-3.5 h-3.5" />}>VdoCipher not reachable</StatusChip> : <StatusChip>Checking…</StatusChip>}
+          <Button size="sm" tone="ghost" icon={<RefreshCw className="w-4 h-4" />} onClick={ping}>Test</Button>
+        </span>} />
+      <Card className="mb-4">
+        <SectionTitle title="Upload a video" as="h3" />
+        <div className="grid md:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+          <Field label="Title">{(id) => <Input id={id} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Lesson 01 — What is generative cinema?" />}</Field>
+          <Field label="Video file">{(id) => <Input id={id} type="file" accept="video/*" onChange={(e) => setFile(e.target.files?.[0] || null)} className="pt-2" />}</Field>
+          <Button tone="primary" icon={<Upload className="w-4 h-4" />} disabled={!file || !title.trim() || progress !== null} busy={progress !== null} onClick={upload}>{progress !== null ? `${progress}%` : "Upload"}</Button>
+        </div>
+        {msg && <p role="status" className="text-[13px] mt-3" style={{ color: "var(--sos-text-2)" }}>{msg}</p>}
+      </Card>
+      <Q q={q}>
+        {(q.data as any[])?.length ? (
+          <Table head={["Title", "Status", "Length", "Added", ""]}>{(q.data as any[]).map((m) => <tr key={m.id}><Td>{m.title}<span className="block text-[11.5px] sos-tabular" style={{ color: "var(--sos-text-3)" }}>{m.provider_asset_id}</span></Td><Td><Chip s={m.status} /></Td><Td className="sos-tabular">{m.duration_sec ? `${Math.floor(m.duration_sec / 60)}:${String(m.duration_sec % 60).padStart(2, "0")}` : "—"}</Td><Td>{formatDate(m.created_at)}</Td><Td className="text-right">{m.status !== "ready" && <Button size="sm" onClick={() => refresh(m)} icon={<RefreshCw className="w-4 h-4" />}>Refresh</Button>}</Td></tr>)}</Table>
+        ) : <EmptyState icon={<Film className="w-5 h-5" />} title="No videos yet" body="Upload the first lesson video above." />}
+      </Q>
+    </RoleGate>
+  );
+};
+
+// ───────────────────────────────────────────── Director's Room (Instagram subscribers)
+export const AdminRoom: React.FC = () => {
+  const q = useQuery(() => db().from("room_items").select("*").order("position"), []);
+  const media = useQuery(() => db().from("media_assets").select("id, title, status").eq("status", "ready").order("created_at", { ascending: false }), []);
+  const [draft, setDraft] = useState({ title: "", kind: "tip", body_md: "", media_id: "" });
+  const add = async () => {
+    if (!draft.title.trim()) return;
+    const { error } = await db().from("room_items").insert({ title: draft.title.trim(), kind: draft.kind, body_md: draft.body_md, media_id: draft.media_id || null, position: ((q.data as any[]) || []).length + 1 });
+    if (error) return void askConfirm({ title: "Couldn't add it", message: error.message, confirmLabel: "OK", tone: "neutral" });
+    setDraft({ title: "", kind: "tip", body_md: "", media_id: "" });
+    q.reload();
+  };
+  const toggle = async (it: any) => {
+    if (!(await askConfirm(it.published ? `Unpublish “${it.title}”?` : `Publish “${it.title}” to verified Instagram subscribers?`))) return;
+    await db().from("room_items").update({ published: !it.published }).eq("id", it.id);
+    q.reload();
+  };
+  const remove = async (it: any) => {
+    if (!(await askConfirm(`Delete “${it.title}”?\nThe video stays in the Media Vault.`))) return;
+    await db().from("room_items").delete().eq("id", it.id);
+    q.reload();
+  };
+  const sel = "w-full h-11 px-3 rounded-[14px] border text-[14px]";
+  const selStyle = { background: "var(--sos-surface-2)", borderColor: "var(--sos-border)", color: "var(--sos-text-1)" };
+  return (
+    <RoleGate role="content_editor">
+      <PageHeader title="Director's Room" sub="Content for verified Instagram subscribers — separate from the Academy programs." />
+      <Card className="mb-4 space-y-3">
+        <SectionTitle title="Add an item" as="h3" />
+        <div className="grid md:grid-cols-3 gap-3">
+          <Field label="Title">{(id) => <Input id={id} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />}</Field>
+          <Field label="Type">{(id) => <ThemedSelect id={id} value={draft.kind} onChange={(e: any) => setDraft({ ...draft, kind: e.target.value })} className={sel} style={selStyle}>{["tip", "breakdown", "behind_the_scenes", "resource"].map((k) => <option key={k} value={k}>{k.replace(/_/g, " ")}</option>)}</ThemedSelect>}</Field>
+          <Field label="Video (optional)">{(id) => <ThemedSelect id={id} value={draft.media_id} onChange={(e: any) => setDraft({ ...draft, media_id: e.target.value })} className={sel} style={selStyle}><option value="">No video</option>{((media.data as any[]) || []).map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</ThemedSelect>}</Field>
+        </div>
+        <Field label="Text">{(id) => <Textarea id={id} value={draft.body_md} onChange={(e) => setDraft({ ...draft, body_md: e.target.value })} />}</Field>
+        <Button tone="primary" icon={<Plus className="w-4 h-4" />} onClick={add} disabled={!draft.title.trim()}>Add as draft</Button>
+      </Card>
+      <Q q={q}>{(q.data as any[])?.length ? (
+        <Table head={["Title", "Type", "Video", "Published", ""]}>{(q.data as any[]).map((it) => <tr key={it.id}><Td>{it.title}</Td><Td>{it.kind.replace(/_/g, " ")}</Td><Td>{it.media_id ? "Yes" : "—"}</Td><Td><Switch checked={it.published} onChange={() => toggle(it)} label={`Publish ${it.title}`} /></Td><Td className="text-right"><button type="button" aria-label={`Delete ${it.title}`} onClick={() => remove(it)} className="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-[var(--sos-danger-bg)]" style={{ color: "var(--sos-danger-text)" }}><Trash2 className="w-4 h-4" /></button></Td></tr>)}</Table>
+      ) : <EmptyState icon={<Clapperboard className="w-5 h-5" />} title="Nothing in the Director's Room yet" />}</Q>
+    </RoleGate>
+  );
+};
+
+// ───────────────────────────────────────────── Instagram subscriber check (manual)
+export const AdminInstagram: React.FC = () => {
+  const [tab, setTab] = useState<"pending" | "verified" | "expiring" | "not_found">("pending");
+  const q = useQuery(() => db().from("profiles").select("id, display_name, instagram_username, instagram_status, instagram_checked_at, instagram_verified_until").not("instagram_username", "is", null).order("updated_at", { ascending: false }).limit(500), []);
+  const rows = ((q.data as any[]) || []);
+  const soon = Date.now() + 5 * 86400000;
+  const isLive = (r: any) => r.instagram_status === "verified" && r.instagram_verified_until && new Date(r.instagram_verified_until).getTime() > Date.now();
+  const lists = {
+    pending: rows.filter((r) => r.instagram_status === "pending" || (r.instagram_status === "verified" && !isLive(r))),
+    verified: rows.filter(isLive),
+    expiring: rows.filter((r) => isLive(r) && new Date(r.instagram_verified_until).getTime() < soon),
+    not_found: rows.filter((r) => r.instagram_status === "not_found"),
+  };
+  const mark = async (r: any, verified: boolean) => {
+    const ok = await askConfirm(verified ? `Verify @${r.instagram_username}?\nOnly if they're in your Instagram subscriber list. Unlocks the Director's Room for 30 days.` : `Mark @${r.instagram_username} as not found?\nThey'll see a message asking them to check their username.`);
+    if (!ok) return;
+    const now = new Date();
+    const { error } = await db().from("profiles").update(verified
+      ? { instagram_status: "verified", instagram_checked_at: now.toISOString(), instagram_verified_until: new Date(now.getTime() + 30 * 86400000).toISOString() }
+      : { instagram_status: "not_found", instagram_checked_at: now.toISOString(), instagram_verified_until: null }).eq("id", r.id);
+    if (error) await askConfirm({ title: "Couldn't update", message: error.message, confirmLabel: "OK", tone: "neutral" });
+    q.reload();
+  };
+  const list = lists[tab];
+  return (
+    <RoleGate role="super_admin">
+      <PageHeader title="Instagram subscriber check" sub="Match usernames against your Instagram subscriber list by hand. Nothing here logs in to Instagram." actions={
+        <Segmented id="ig" label="Filter" value={tab} onChange={setTab} options={[{ id: "pending", label: "To check", count: lists.pending.length }, { id: "expiring", label: "Expiring", count: lists.expiring.length }, { id: "verified", label: "Verified", count: lists.verified.length }, { id: "not_found", label: "Not found", count: lists.not_found.length }]} />} />
+      <Card className="mb-4">
+        <p className="text-[14px]" style={{ color: "var(--sos-text-2)" }}>
+          On your phone: Instagram → your profile → <b>Professional dashboard</b> → <b>Subscriptions</b> → <b>Subscribers</b>. Search each username below; tap <b>Verify</b> only if they appear. Access lasts 30 days, then they return to “To check”.
+        </p>
+      </Card>
+      <Q q={q}>{list.length ? (
+        <Table head={["Student", "Instagram", "Status", "Access until", ""]}>{list.map((r) => (
+          <tr key={r.id}>
+            <Td><Link className="underline" to={`/admin/students/${r.id}`}>{r.display_name || r.id.slice(0, 8)}</Link></Td>
+            <Td><a href={`https://www.instagram.com/${r.instagram_username}/`} target="_blank" rel="noopener noreferrer" className="font-semibold underline">@{r.instagram_username}</a></Td>
+            <Td>{isLive(r) ? <StatusChip tone="ok">Verified</StatusChip> : r.instagram_status === "not_found" ? <StatusChip tone="danger">Not found</StatusChip> : <StatusChip tone="warn">To check</StatusChip>}</Td>
+            <Td>{r.instagram_verified_until ? formatDate(r.instagram_verified_until) : "—"}</Td>
+            <Td className="text-right whitespace-nowrap"><Button size="sm" tone="primary" onClick={() => mark(r, true)}>{isLive(r) ? "Re-verify" : "Verify"}</Button> <Button size="sm" tone="danger" onClick={() => mark(r, false)}>Not found</Button></Td>
+          </tr>
+        ))}</Table>
+      ) : <EmptyState icon={<Instagram className="w-5 h-5" />} title="Nothing to check" body="Students add their Instagram username in Account." />}</Q>
+    </RoleGate>
   );
 };
 
@@ -776,9 +946,9 @@ export const AdminIntegrations: React.FC = () => {
   const rows: [string, string, string][] = [
     ["Supabase (Academy project)", "Connected", "lkbvkn…iqhl"],
     ["Payments — Razorpay", "Not configured", "Add keys in Vercel → Settings → Environment Variables (server only)"],
-    ["Protected video — DRM provider", "Not configured", "VdoCipher planned; evaluate before enabling"],
+    ["Protected video — VdoCipher", "Connected", "Secret stored in Vercel (server only). Test it in Media Vault."],
     ["Transactional email", "Not configured", "Supabase Auth emails only for now"],
-    ["Instagram", "Manual only", "No official subscriber-entitlement API is used; no scraping"],
+    ["Instagram", "Manual only", "Subscribers verified by hand in Instagram check — no login automation or scraping"],
   ];
   return (
     <>
@@ -792,7 +962,10 @@ export const AdminSettings: React.FC = () => {
   const q = useQuery(() => db().from("feature_flags").select("*").order("key"), []);
   const toggle = async (f: any) => {
     if (f.key === "checkout" && !f.enabled) return void askConfirm({ title: "Checkout can't be switched on yet", message: "Payments need verified provider keys and webhooks first.", confirmLabel: "OK", tone: "neutral" });
-    if (f.key === "protected_playback" && !f.enabled) return void askConfirm({ title: "Protected playback can't be switched on yet", message: "It needs a verified DRM provider first.", confirmLabel: "OK", tone: "neutral" });
+    if (f.key === "protected_playback" && !f.enabled) {
+      const r: any = await academyApi("/api/media", { action: "ping" });
+      if (!r.ok) return void askConfirm({ title: "VdoCipher isn't reachable", message: "Check the API secret in Vercel before switching playback on.", confirmLabel: "OK", tone: "neutral" });
+    }
     if (!(await askConfirm(`${f.enabled ? "Turn off" : "Turn on"} “${f.key}”?`))) return;
     await db().from("feature_flags").update({ enabled: !f.enabled }).eq("key", f.key);
     q.reload();

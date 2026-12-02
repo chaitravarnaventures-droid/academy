@@ -60,6 +60,7 @@ export const App: React.FC = () => (
               <Route path="explore" element={learn("LearnCourses", { explore: true })} />
               <Route path="course/:slug" element={learn("LearnCourse")} />
               <Route path="course/:slug/lesson/:lessonId" element={learn("LearnLesson")} />
+              <Route path="room" element={learn("LearnRoom")} />
               <Route path="notebook" element={learn("LearnNotebook")} />
               <Route path="assignments" element={learn("LearnAssignments")} />
               <Route path="resources" element={learn("LearnResources")} />
@@ -78,6 +79,8 @@ export const App: React.FC = () => (
               <Route path="courses/:id" element={admin("AdminCourseBuilder")} />
               <Route path="media" element={admin("AdminMedia")} />
               <Route path="calendar" element={admin("AdminCalendar")} />
+              <Route path="room" element={admin("AdminRoom")} />
+              <Route path="instagram" element={admin("AdminInstagram")} />
               <Route path="students" element={admin("AdminStudents")} />
               <Route path="students/:id" element={admin("AdminStudent")} />
               <Route path="enrollments" element={admin("AdminEnrollments")} />
