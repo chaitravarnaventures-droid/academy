@@ -1,0 +1,719 @@
+/* Studio OS Design System — Scoped cleanly under .studio-os-root */
+
+.studio-os-root {
+  --sos-canvas: #EEF0F4;
+  --sos-canvas-gradient: linear-gradient(135deg, #DCE7FB 0%, #F3F6FC 45%, #E6EEFB 100%);
+  --sos-surface: #FFFFFF;
+  --sos-surface-2: #F5F6F8;
+  --sos-border: #ECEEF2;
+  --sos-text-1: #0F1115;
+  --sos-text-2: #5F6672;
+  --sos-text-3: #646B78;
+  --sos-ink: #0E0E10;
+  --sos-ink-text: #FFFFFF;
+  --sos-primary: #5B3FE4;
+  --sos-blue: #2563EB;
+  --sos-green: #1F7A52;
+  --sos-amber: #F59E0B;
+  --sos-yellow-card: #F6CB45;
+  --sos-red: #E5484D;
+  --sos-violet-soft: #EEEBFD;
+  --sos-ok-bg: #E7F7EE;
+  --sos-ok-text: #17663F;
+  --sos-warn-bg: #FFF3E0;
+  --sos-warn-text: #9A4A00;
+  --sos-danger-bg: #FDECEC;
+  --sos-danger-text: #B42318;
+  --sos-info-bg: #FFF1E6;
+  --sos-info-text: #9A3412;
+  --sos-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 30px rgba(16, 24, 40, 0.06);
+  --sos-shadow-hover: 0 4px 12px rgba(16, 24, 40, 0.06), 0 16px 36px rgba(16, 24, 40, 0.09);
+
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  color: var(--sos-text-1);
+  background: var(--sos-canvas-gradient);
+  min-height: 100vh;
+}
+
+.studio-os-root.studio-os-dark {
+  --sos-canvas: #0C0D11;
+  --sos-canvas-gradient: radial-gradient(1200px 600px at 10% -10%, rgba(124, 92, 255, 0.10), transparent 60%), #0C0D11;
+  --sos-surface: #15161B;
+  --sos-surface-2: #1D1F26;
+  --sos-border: #2A2D36;
+  --sos-text-1: #F2F2F5;
+  --sos-text-2: #B9BAC4;
+  --sos-text-3: #9496A3;
+  --sos-ink: #FFFFFF;
+  --sos-ink-text: #0E0E10;
+  --sos-primary: #8B76FF;
+  --sos-blue: #5B8CFF;
+  --sos-green: #4CC38A;
+  --sos-amber: #FBBF24;
+  --sos-yellow-card: #E6B93A;
+  --sos-red: #F2555A;
+  --sos-violet-soft: rgba(139, 118, 255, 0.16);
+  --sos-ok-bg: rgba(76, 195, 138, 0.16);
+  --sos-ok-text: #6EE7B7;
+  --sos-warn-bg: rgba(251, 191, 36, 0.16);
+  --sos-warn-text: #FCD34D;
+  --sos-danger-bg: rgba(242, 85, 90, 0.18);
+  --sos-danger-text: #FCA5A5;
+  --sos-info-bg: rgba(251, 146, 60, 0.16);
+  --sos-info-text: #FDBA74;
+  --sos-shadow: none;
+  --sos-shadow-hover: none;
+}
+
+.studio-os-root .sos-display {
+  font-family: "Outfit", system-ui, -apple-system, sans-serif;
+}
+
+.studio-os-root .sos-num {
+  font-family: "Outfit", system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-os-root .sos-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-os-root .sos-card {
+  background: var(--sos-surface);
+  border: 1px solid var(--sos-border);
+  border-radius: 24px;
+  box-shadow: var(--sos-shadow);
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+
+.studio-os-root .sos-panel {
+  background: var(--sos-surface);
+  border: 1px solid var(--sos-border);
+  border-radius: 32px;
+  box-shadow: var(--sos-shadow);
+}
+
+.studio-os-root .sos-tile {
+  background: var(--sos-surface-2);
+  border-radius: 18px;
+}
+
+.studio-os-root .sos-pill-btn {
+  border-radius: 999px;
+  transition: transform 150ms ease-out, background-color 150ms ease-out, opacity 150ms ease-out;
+}
+
+.studio-os-root .sos-pill-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.studio-os-root .sos-pill-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.studio-os-root *:focus-visible {
+  outline: 2px solid var(--sos-blue);
+  outline-offset: 2px;
+}
+
+/* Hatched progress bar fill */
+.sos-stripe-green {
+  background-color: var(--sos-green);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.22) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+.sos-stripe-amber {
+  background-color: var(--sos-amber);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.22) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+/* Custom subtle scrollbars inside Studio OS */
+.studio-os-root ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.studio-os-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-os-root ::-webkit-scrollbar-thumb {
+  background: var(--sos-border);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-os-root * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Motion & interactivity (calm, 150–240ms ease-out)
+   ========================================================================== */
+.studio-os-root {
+  --sos-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sos-glow-light: rgba(255, 255, 255, 0.28);
+  --sos-card-spot: rgba(91, 63, 228, 0.06);
+  --sos-card-edge: rgba(91, 63, 228, 0.22);
+}
+.studio-os-root.studio-os-dark {
+  --sos-glow-light: rgba(255, 255, 255, 0.16);
+  --sos-card-spot: rgba(124, 102, 240, 0.08);
+  --sos-card-edge: rgba(164, 148, 247, 0.55);
+}
+
+/* Cursor-following sheen on pill buttons (position set by usePointerGlow). */
+.studio-os-root .sos-pill-btn:not(.absolute):not(.fixed) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.studio-os-root .sos-pill-btn {
+  transition: transform 150ms var(--sos-ease), box-shadow 200ms var(--sos-ease), filter 200ms var(--sos-ease), border-color 200ms var(--sos-ease);
+}
+.studio-os-root .sos-pill-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), var(--sos-glow-light), transparent 65%);
+  transition: opacity 200ms var(--sos-ease);
+  z-index: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-os-root .sos-pill-btn:hover:not(:disabled)::after { opacity: 1; }
+  .studio-os-root .sos-pill-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px -8px rgba(91, 63, 228, 0.45);
+    filter: saturate(1.08) brightness(1.04);
+  }
+  .studio-os-root .sos-pill-btn.border:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--sos-primary) 35%, var(--sos-border));
+    box-shadow: 0 6px 16px -10px rgba(16, 24, 40, 0.25);
+    filter: none;
+  }
+}
+.studio-os-root .sos-pill-btn:active:not(:disabled) { transform: scale(0.97); }
+
+/* Card spotlight: soft cool tint (light) / luminous hairline (dark). */
+.studio-os-root .sos-card { position: relative; }
+.studio-os-root .sos-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), var(--sos-card-spot), transparent 60%);
+  transition: opacity 240ms var(--sos-ease);
+}
+.studio-os-root.studio-os-dark .sos-card::before {
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--sos-card-edge), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-os-root .sos-card:hover::before { opacity: 1; }
+}
+
+/* Staggered mount for bento / poster grids (30ms stagger, y 8 → 0). */
+@keyframes sos-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.studio-os-root .sos-stagger > * { animation: sos-rise 220ms var(--sos-ease) both; }
+.studio-os-root .sos-stagger > *:nth-child(2) { animation-delay: 30ms; }
+.studio-os-root .sos-stagger > *:nth-child(3) { animation-delay: 60ms; }
+.studio-os-root .sos-stagger > *:nth-child(4) { animation-delay: 90ms; }
+.studio-os-root .sos-stagger > *:nth-child(5) { animation-delay: 120ms; }
+.studio-os-root .sos-stagger > *:nth-child(6) { animation-delay: 150ms; }
+.studio-os-root .sos-stagger > *:nth-child(7) { animation-delay: 180ms; }
+.studio-os-root .sos-stagger > *:nth-child(8) { animation-delay: 210ms; }
+.studio-os-root .sos-stagger > *:nth-child(n + 9) { animation-delay: 240ms; }
+
+/* Kanban drop target pulse */
+@keyframes sos-drop-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(91, 63, 228, 0.0); }
+  50% { box-shadow: 0 0 0 6px rgba(91, 63, 228, 0.12); }
+}
+.studio-os-root .sos-drop-active { animation: sos-drop-pulse 1.2s var(--sos-ease) infinite; }
+
+/* Client-update attention: pulsing badge, bell nudge, priority card glow */
+@keyframes sos-badge-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.45); }
+  70% { box-shadow: 0 0 0 7px rgba(180, 35, 24, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0); }
+}
+.studio-os-root .sos-pulse-badge { animation: sos-badge-pulse 1.8s ease-out infinite; }
+@keyframes sos-bell-ring {
+  0%, 82%, 100% { transform: rotate(0); }
+  86% { transform: rotate(14deg); }
+  90% { transform: rotate(-12deg); }
+  94% { transform: rotate(8deg); }
+}
+.studio-os-root .sos-ring-bell { animation: sos-bell-ring 3.2s ease-in-out infinite; transform-origin: 50% 10%; }
+@keyframes sos-priority-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.0), 0 1px 2px rgba(15, 17, 21, 0.04); }
+  50% { box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.12), 0 1px 2px rgba(15, 17, 21, 0.04); }
+}
+.studio-os-root .sos-priority-glow { animation: sos-priority-glow 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-os-root .sos-pulse-badge,
+  .studio-os-root .sos-ring-bell,
+  .studio-os-root .sos-priority-glow,
+  .studio-os-root .sos-stagger > *,
+  .studio-os-root .sos-drop-active { animation: none !important; }
+  .studio-os-root .sos-pill-btn,
+  .studio-os-root .sos-card::before,
+  .studio-os-root .sos-pill-btn::after { transition: none !important; }
+  .studio-os-root .sos-pill-btn:hover:not(:disabled),
+  .studio-os-root .sos-pill-btn:active:not(:disabled) { transform: none; }
+}
+
+/* iOS zooms into any focused field under 16px and then stays zoomed.
+   Keep form text at 16px on phones so focusing never zooms (pinch-zoom still works). */
+@media (max-width: 767px) {
+  .studio-os-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .studio-os-root textarea,
+  .studio-os-root select {
+    font-size: 16px !important;
+  }
+}
+
+.studio-os-root .no-scrollbar { scrollbar-width: none; }
+.studio-os-root .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ===================================================================
+   Premium motion layer — list rows, glow panels, shimmer progress,
+   receipts. Shared by Studio OS and the client portal.
+   =================================================================== */
+@keyframes sos-slide-in {
+  from { opacity: 0; transform: translate3d(-10px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+.studio-os-root .sos-rows > * { animation: sos-slide-in 360ms var(--sos-ease) both; animation-delay: calc(var(--i, 0) * 38ms); }
+
+/* List row: lift, soft violet wash and a glowing accent bar on hover. */
+.studio-os-root .sos-row { position: relative; transition: background-color 220ms var(--sos-ease), transform 220ms var(--sos-ease); }
+.studio-os-root .sos-row::before {
+  content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #8B6CFF, #5B3FE4); box-shadow: 0 0 12px rgba(91, 63, 228, 0.55);
+  transform: scaleY(0); transition: transform 260ms var(--sos-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-os-root .sos-row:hover { background: linear-gradient(90deg, rgba(91, 63, 228, 0.07), rgba(91, 63, 228, 0) 70%); transform: translateX(3px); }
+  .studio-os-root .sos-row:hover::before { transform: scaleY(1); }
+  .studio-os-root .sos-row:hover .sos-row-thumb { transform: scale(1.06); box-shadow: 0 6px 18px rgba(91, 63, 228, 0.22); }
+  .studio-os-root .sos-row:hover .sos-row-chevron { transform: translateX(3px); color: var(--sos-primary) !important; }
+}
+.studio-os-root .sos-row-thumb, .studio-os-root .sos-row-chevron { transition: transform 260ms var(--sos-ease), box-shadow 260ms var(--sos-ease), color 200ms; }
+
+/* Gradient progress with a travelling sheen. */
+@keyframes sos-sheen { from { transform: translateX(-120%); } to { transform: translateX(220%); } }
+@keyframes sos-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.studio-os-root .sos-bar { position: relative; overflow: hidden; border-radius: 999px; background: var(--sos-surface-2); }
+.studio-os-root .sos-bar > span {
+  position: absolute; inset: 0 auto 0 0; border-radius: inherit; transform-origin: left;
+  background: linear-gradient(90deg, #7C5CFF, #5B3FE4 60%, #3B82F6);
+  box-shadow: 0 0 10px rgba(91, 63, 228, 0.45);
+  animation: sos-fill 900ms var(--sos-ease) both; animation-delay: calc(var(--i, 0) * 38ms + 120ms);
+  overflow: hidden;
+}
+.studio-os-root .sos-bar > span.done { background: linear-gradient(90deg, #22C55E, #17A34A); box-shadow: 0 0 10px rgba(23, 163, 74, 0.4); }
+.studio-os-root .sos-bar > span::after {
+  content: ""; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: sos-sheen 2.8s ease-in-out infinite; animation-delay: 1.2s;
+}
+
+/* Animated aurora border + inner glow for hero panels (brief, delivery). */
+@keyframes sos-aurora { to { --sos-angle: 360deg; } }
+@property --sos-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.studio-os-root .sos-aurora { position: relative; isolation: isolate; }
+.studio-os-root .sos-aurora::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 2;
+  background: conic-gradient(from var(--sos-angle), rgba(124, 92, 255, 0.0), rgba(124, 92, 255, 0.85), rgba(59, 130, 246, 0.7), rgba(236, 72, 153, 0.55), rgba(124, 92, 255, 0.0) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: sos-aurora 6s linear infinite;
+}
+.studio-os-root .sos-aurora-glow { box-shadow: 0 10px 40px -12px rgba(91, 63, 228, 0.35), 0 2px 6px rgba(15, 17, 21, 0.04); }
+.studio-os-root .sos-aurora-amber::after { background: conic-gradient(from var(--sos-angle), rgba(245, 158, 11, 0), rgba(245, 158, 11, 0.9), rgba(239, 68, 68, 0.6), rgba(245, 158, 11, 0) 70%); }
+.studio-os-root .sos-aurora-green::after { background: conic-gradient(from var(--sos-angle), rgba(34, 197, 94, 0), rgba(34, 197, 94, 0.85), rgba(16, 185, 129, 0.6), rgba(34, 197, 94, 0) 70%); }
+
+/* Soft floating orbs behind a panel. */
+@keyframes sos-float { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(12px, -10px) scale(1.08); } }
+.studio-os-root .sos-orb { position: absolute; border-radius: 999px; filter: blur(28px); opacity: 0.55; pointer-events: none; animation: sos-float 9s ease-in-out infinite; z-index: 0; }
+
+/* Big date: rise + gradient text. */
+@keyframes sos-pop { 0% { opacity: 0; transform: translateY(10px) scale(0.96); } 60% { opacity: 1; transform: translateY(-2px) scale(1.01); } 100% { transform: none; } }
+.studio-os-root .sos-pop { animation: sos-pop 640ms var(--sos-ease) both; }
+.studio-os-root .sos-gradient-text { background: linear-gradient(120deg, var(--sos-text-1) 20%, #5B3FE4 55%, #3B82F6 90%); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+
+/* Live status dot. */
+@keyframes sos-ping { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+.studio-os-root .sos-live-dot { position: relative; display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
+.studio-os-root .sos-live-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; animation: sos-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+/* Chat bubbles + receipts. */
+@keyframes sos-bubble-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+.studio-os-root .sos-bubble { animation: sos-bubble-in 320ms var(--sos-ease) both; transform-origin: bottom; }
+.studio-os-root .sos-bubble-me { background: linear-gradient(135deg, #7C5CFF, #5B3FE4 55%, #4F46E5) !important; box-shadow: 0 6px 18px -6px rgba(91, 63, 228, 0.55); }
+@keyframes sos-tick { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+.studio-os-root .sos-tick path { stroke-dasharray: 20; animation: sos-tick 420ms var(--sos-ease) both; }
+.studio-os-root .sos-tick path + path { animation-delay: 140ms; }
+
+/* Segmented toggle pill slides between options. */
+.studio-os-root .sos-seg { position: relative; display: inline-flex; padding: 4px; border-radius: 999px; }
+
+/* Brief list items fade up in sequence. */
+.studio-os-root .sos-brief-item { animation: sos-rise 300ms var(--sos-ease) both; animation-delay: calc(var(--i, 0) * 45ms + 80ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-os-root .sos-rows > *, .studio-os-root .sos-bar > span, .studio-os-root .sos-bar > span::after,
+  .studio-os-root .sos-aurora::after, .studio-os-root .sos-orb, .studio-os-root .sos-pop, .studio-os-root .sos-live-dot::after,
+  .studio-os-root .sos-bubble, .studio-os-root .sos-tick path, .studio-os-root .sos-brief-item { animation: none !important; }
+  .studio-os-root .sos-row, .studio-os-root .sos-row-thumb { transition: none !important; transform: none !important; }
+}
+.studio-os-root .sos-aurora > *:not(.sos-orb) { position: relative; z-index: 1; }
+
+/* ---- 60/120 Hz smoothness: compositor-only animation, cheaper effects on touch ---- */
+.studio-os-root { -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility; }
+.studio-os-root button, .studio-os-root a, .studio-os-root [role="button"] { touch-action: manipulation; }
+.studio-os-root .sos-orb { will-change: transform; transform: translateZ(0); }
+.studio-os-root .sos-bar > span::after { will-change: transform; }
+.studio-os-root .sos-rows > * { content-visibility: auto; contain-intrinsic-size: auto 68px; }
+/* Momentum scrolling only. NOTE: no overscroll-behavior here — it blocked wheel scrolling
+   from reaching the page when the cursor was over the main column. Dialogs opt in with .overscroll-contain. */
+.studio-os-root .overflow-y-auto, .studio-os-root .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+@media (hover: none), (max-width: 767px) {
+  /* The rotating border repaints every frame — keep it as a still gradient on phones/tablets. */
+  .studio-os-root .sos-aurora::after { animation: none; --sos-angle: 200deg; }
+  .studio-os-root .sos-orb { animation-duration: 14s; filter: blur(22px); }
+  .studio-os-root [style*="backdrop-filter"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .studio-os-root .sos-bar > span::after { animation-duration: 4s; }
+}
+
+/* ---- Jelly buttons: springy squash on press, lift + glow + sheen on hover ---- */
+@keyframes sos-jelly {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.08, 0.9); }
+  45% { transform: scale(0.94, 1.06); }
+  60% { transform: scale(1.03, 0.97); }
+  75% { transform: scale(0.99, 1.01); }
+  100% { transform: scale(1, 1); }
+}
+.studio-os-root .sos-jelly {
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 999px; color: #fff; font-weight: 600;
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms var(--sos-ease), filter 200ms;
+  box-shadow: 0 8px 22px -10px var(--glow, rgba(91, 63, 228, 0.7)), inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+}
+.studio-os-root .sos-jelly::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%); transition: transform 700ms var(--sos-ease);
+}
+.studio-os-root .sos-jelly::before {
+  content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: var(--jelly-bg, linear-gradient(135deg, #8B6CFF, #5B3FE4 55%, #4338CA));
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-os-root .sos-jelly:hover:not(:disabled) { transform: translateY(-2px) scale(1.035); box-shadow: 0 14px 34px -10px var(--glow, rgba(91, 63, 228, 0.85)), 0 0 0 4px var(--ring, rgba(91, 63, 228, 0.12)), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+  .studio-os-root .sos-jelly:hover:not(:disabled)::after { transform: translateX(120%); }
+}
+.studio-os-root .sos-jelly:active:not(:disabled) { animation: sos-jelly 520ms ease-out; }
+.studio-os-root .sos-jelly-green { --jelly-bg: linear-gradient(135deg, #34D399, #16A34A 55%, #15803D); --glow: rgba(22, 163, 74, 0.7); --ring: rgba(22, 163, 74, 0.14); }
+.studio-os-root .sos-jelly-ink { --jelly-bg: linear-gradient(135deg, #3A3F4B, #16181D); --glow: rgba(15, 17, 21, 0.55); --ring: rgba(15, 17, 21, 0.1); }
+.studio-os-root .sos-jelly-amber { --jelly-bg: linear-gradient(135deg, #FBBF24, #F59E0B 55%, #D97706); --glow: rgba(217, 119, 6, 0.7); --ring: rgba(217, 119, 6, 0.14); }
+.studio-os-root .sos-jelly-ghost { --jelly-bg: var(--sos-surface); color: var(--sos-text-1); --glow: rgba(15, 17, 21, 0.18); box-shadow: 0 0 0 1px var(--sos-border), 0 6px 16px -10px rgba(15, 17, 21, 0.25); }
+
+/* Project hero header */
+.studio-os-root .sos-hero { position: relative; overflow: hidden; background: radial-gradient(120% 140% at 0% 0%, rgba(124, 92, 255, 0.10), transparent 55%), radial-gradient(90% 120% at 100% 0%, rgba(59, 130, 246, 0.08), transparent 60%), var(--sos-surface); }
+.studio-os-root .sos-tabbar { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--sos-surface-2); overflow-x: auto; scrollbar-width: none; }
+.studio-os-root .sos-tabbar::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .studio-os-root .sos-jelly, .studio-os-root .sos-jelly:active { animation: none !important; transition: none !important; } }
+
+
+/* ===================================================================
+   Global audit layer
+   =================================================================== */
+/* 1. Borders/dividers default to the soft theme border (Tailwind v4 defaults them to currentColor = near-black lines). */
+@layer base {
+  .studio-os-root *, .studio-os-root ::before, .studio-os-root ::after { border-color: var(--sos-border); }
+}
+
+/* 2. Readability: lift the tiniest text sizes one step. */
+.studio-os-root .text-\[9px\] { font-size: 10.5px; }
+.studio-os-root .text-\[10px\] { font-size: 11px; }
+.studio-os-root .text-\[10\.5px\] { font-size: 11.5px; }
+.studio-os-root .text-\[11px\] { font-size: 12px; }
+.studio-os-root .text-\[11\.5px\] { font-size: 12.5px; }
+.studio-os-root .text-\[12px\] { font-size: 13px; }
+.studio-os-root .text-\[12\.5px\] { font-size: 13.5px; }
+.studio-os-root { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* 3. Dark mode: pastel chips → soft glowing tints with bright text.
+   Matches any inline background / background-color form of the light-mode pastel colours. */
+.studio-os-dark [style*="background: rgb(231, 247, 238)"], .studio-os-dark [style*="background-color: rgb(231, 247, 238)"] { background: rgba(52, 211, 153, 0.16) !important; }
+.studio-os-dark [style*="background: rgb(255, 243, 224)"], .studio-os-dark [style*="background-color: rgb(255, 243, 224)"],
+.studio-os-dark [style*="background: rgb(255, 248, 238)"], .studio-os-dark [style*="background-color: rgb(255, 248, 238)"],
+.studio-os-dark [style*="background: rgb(255, 248, 225)"], .studio-os-dark [style*="background-color: rgb(255, 248, 225)"] { background: rgba(251, 191, 36, 0.16) !important; }
+.studio-os-dark [style*="background: rgb(255, 241, 230)"], .studio-os-dark [style*="background-color: rgb(255, 241, 230)"] { background: rgba(251, 146, 60, 0.16) !important; }
+.studio-os-dark [style*="background: rgb(253, 236, 236)"], .studio-os-dark [style*="background-color: rgb(253, 236, 236)"] { background: rgba(248, 113, 113, 0.16) !important; }
+.studio-os-dark [style*="background: rgb(232, 240, 255)"], .studio-os-dark [style*="background-color: rgb(232, 240, 255)"],
+.studio-os-dark [style*="background: rgb(233, 242, 255)"], .studio-os-dark [style*="background-color: rgb(233, 242, 255)"] { background: rgba(96, 165, 250, 0.16) !important; }
+.studio-os-dark [style*="background: rgb(238, 235, 253)"], .studio-os-dark [style*="background-color: rgb(238, 235, 253)"] { background: rgba(167, 139, 250, 0.18) !important; }
+.studio-os-dark [style*="background: rgb(253, 242, 248)"], .studio-os-dark [style*="background-color: rgb(253, 242, 248)"] { background: rgba(244, 114, 182, 0.16) !important; }
+.studio-os-dark [style*="background: rgb(241, 242, 244)"], .studio-os-dark [style*="background-color: rgb(241, 242, 244)"] { background: rgba(255, 255, 255, 0.07) !important; }
+.studio-os-dark [style*="background: rgb(255, 255, 255)"], .studio-os-dark [style*="background-color: rgb(255, 255, 255)"] { background: var(--sos-surface-2) !important; }
+.studio-os-dark [style^="color: rgb(23, 102, 63)"], .studio-os-dark [style*="; color: rgb(23, 102, 63)"], .studio-os-dark [style^="color: rgb(31, 122, 82)"], .studio-os-dark [style*="; color: rgb(31, 122, 82)"] { color: #6EE7B7 !important; }
+.studio-os-dark [style^="color: rgb(154, 74, 0)"], .studio-os-dark [style*="; color: rgb(154, 74, 0)"], .studio-os-dark [style^="color: rgb(138, 90, 0)"], .studio-os-dark [style*="; color: rgb(138, 90, 0)"] { color: #FCD34D !important; }
+.studio-os-dark [style^="color: rgb(194, 65, 12)"], .studio-os-dark [style*="; color: rgb(194, 65, 12)"] { color: #FDBA74 !important; }
+.studio-os-dark [style^="color: rgb(180, 35, 24)"], .studio-os-dark [style*="; color: rgb(180, 35, 24)"] { color: #FCA5A5 !important; }
+.studio-os-dark [style^="color: rgb(29, 79, 216)"], .studio-os-dark [style*="; color: rgb(29, 79, 216)"] { color: #93C5FD !important; }
+.studio-os-dark [style^="color: rgb(91, 63, 228)"], .studio-os-dark [style*="; color: rgb(91, 63, 228)"] { color: #C4B5FD !important; }
+.studio-os-dark [style^="color: rgb(190, 24, 93)"], .studio-os-dark [style*="; color: rgb(190, 24, 93)"] { color: #F9A8D4 !important; }
+.studio-os-dark [style^="color: rgb(95, 102, 114)"], .studio-os-dark [style*="; color: rgb(95, 102, 114)"] { color: #C3C5CE !important; }
+.studio-os-dark [style*="background-color: rgb(23, 102, 63)"] { background-color: #6EE7B7 !important; }
+.studio-os-dark .bg-\[\#FDECEC\] { background: rgba(248, 113, 113, 0.15) !important; }
+.studio-os-dark .text-\[\#B42318\] { color: #FCA5A5 !important; }
+.studio-os-dark .bg-\[\#FFF3E0\] { background: rgba(251, 191, 36, 0.14) !important; }
+.studio-os-dark .text-\[\#9A4A00\] { color: #FCD34D !important; }
+.studio-os-dark .bg-\[\#E7F7EE\] { background: rgba(52, 211, 153, 0.14) !important; }
+.studio-os-dark .text-\[\#17663F\] { color: #6EE7B7 !important; }
+.studio-os-dark .sos-card { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px -18px rgba(0, 0, 0, 0.8); }
+.studio-os-dark .sos-hero { background: radial-gradient(120% 140% at 0% 0%, rgba(139, 118, 255, 0.16), transparent 55%), radial-gradient(90% 120% at 100% 0%, rgba(91, 140, 255, 0.10), transparent 60%), var(--sos-surface); }
+.studio-os-dark .sos-jelly-ghost { --jelly-bg: var(--sos-surface-2); color: var(--sos-text-1); }
+.studio-os-dark input[type="checkbox"] { color-scheme: dark; }
+.studio-os-dark select, .studio-os-dark input, .studio-os-dark textarea { color-scheme: dark; }
+
+/* 4. Brief: smooth open/close + aurora sweep behind the content when it opens. */
+@keyframes sos-brief-sweep { from { opacity: 0; transform: translateX(-30%); } 40% { opacity: 0.9; } to { opacity: 0; transform: translateX(60%); } }
+.studio-os-root .sos-brief-sweep { position: absolute; inset: 0; pointer-events: none; z-index: 0; background: linear-gradient(100deg, transparent 20%, rgba(124, 92, 255, 0.18) 45%, rgba(236, 72, 153, 0.12) 55%, transparent 80%); animation: sos-brief-sweep 1.1s var(--sos-ease) both; }
+
+/* Full-width shell */
+.studio-os-root .sos-panel-full { border: 0; border-radius: 0; box-shadow: none; }
+.studio-os-root .sos-topbar { background: color-mix(in srgb, var(--sos-surface) 82%, transparent); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); }
+
+/* Deep-link landing: briefly glow the exact item a notification points to. */
+@keyframes sos-focus-flash { 0% { box-shadow: 0 0 0 0 rgba(91,63,228,0); } 20% { box-shadow: 0 0 0 4px rgba(91,63,228,0.45), 0 12px 30px -10px rgba(91,63,228,0.5); } 100% { box-shadow: 0 0 0 0 rgba(91,63,228,0); } }
+.studio-os-root .sos-focus-flash { animation: sos-focus-flash 2.4s ease-out; border-radius: 16px; }
+
+/* Bell popover */
+.studio-os-root .sos-pop-panel { background: var(--sos-surface); border: 1px solid var(--sos-border); box-shadow: 0 24px 60px -20px rgba(15,17,21,0.35), 0 4px 12px -4px rgba(15,17,21,0.12); }
+
+/* Client portal: scale the whole signed-in layout up on large monitors so nothing looks tiny.
+   Phones/tablets are unaffected. --pz lets full-height panels divide viewport units back out. */
+.portal-scale { --pz: 1; }
+@media (min-width: 1440px) { .portal-scale { zoom: 1.02; --pz: 1.02; } }
+@media (min-width: 1680px) { .portal-scale { zoom: 1.04; --pz: 1.04; } }
+@media (min-width: 1920px) { .portal-scale { zoom: 1.06; --pz: 1.06; } }
+@media (min-width: 2240px) { .portal-scale { zoom: 1.1; --pz: 1.1; } }
+@media (min-width: 2560px) { .portal-scale { zoom: 1.16; --pz: 1.16; } }
+@media (min-width: 3200px) { .portal-scale { zoom: 1.3; --pz: 1.3; } }
+
+/* Invoices: jelly press, shimmer sweep and glow (light + dark). */
+.studio-os-root .sos-shimmer::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+  transform: translateX(-130%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-os-root .sos-shimmer:hover:not(:disabled)::before { animation: sos-sheen 1.05s var(--sos-ease); }
+}
+.studio-os-root .sos-glow-primary { box-shadow: 0 8px 22px -10px rgba(91, 63, 228, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.studio-os-root.studio-os-dark .sos-glow-primary { box-shadow: 0 8px 26px -8px rgba(124, 102, 240, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+.studio-os-root.studio-os-dark .sos-shimmer::before { background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.18) 50%, transparent 70%); }
+@media (prefers-reduced-motion: reduce) {
+  .studio-os-root .sos-shimmer:hover::before { animation: none; }
+}
+
+/* ==========================================================================
+   Aura mode — drifting colour fields behind glass panels (same as admin).
+   Toggle: .studio-os-aura on .studio-os-root, plus <AuraBackdrop/>.
+   ========================================================================== */
+.sos-aura-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.sos-aura-bg span { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; filter: blur(110px); opacity: .55; animation: sos-aura-drift 40s ease-in-out infinite alternate; will-change: transform; }
+.sos-aura-bg span:nth-child(1) { background: #7C8CFF; left: -18vmax; top: -20vmax; }
+.sos-aura-bg span:nth-child(2) { background: #E07BC8; right: -20vmax; top: 18vh; animation-duration: 52s; }
+.sos-aura-bg span:nth-child(3) { background: #F5B76A; left: 25vw; bottom: -30vmax; animation-duration: 60s; opacity: .4; }
+.studio-os-dark .sos-aura-bg span { opacity: .28; }
+.studio-os-dark .sos-aura-bg span:nth-child(3) { opacity: .2; }
+@keyframes sos-aura-drift { to { transform: translate3d(10vw, 14vh, 0) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .sos-aura-bg span { animation: none; } }
+
+.studio-os-root.studio-os-aura {
+  --sos-canvas: #EEF0F4;
+  --sos-surface: rgba(255, 255, 255, 0.42);
+  --sos-surface-2: rgba(255, 255, 255, 0.32);
+  --sos-border: rgba(255, 255, 255, 0.55);
+  background: #EEF0F4;
+}
+.studio-os-root.studio-os-dark.studio-os-aura {
+  --sos-canvas: #0C0D11;
+  --sos-surface: rgba(28, 28, 34, 0.55);
+  --sos-surface-2: rgba(40, 40, 48, 0.45);
+  --sos-border: rgba(255, 255, 255, 0.10);
+  background: #0C0D11;
+}
+/* The root isolates, so the aura (z -1) paints above its background but under all content. */
+.studio-os-root.studio-os-aura { isolation: isolate; }
+.studio-os-aura .sos-panel-full { background: transparent; }
+.studio-os-aura .sos-card,
+.studio-os-aura .sos-panel:not(.sos-panel-full),
+.studio-os-aura aside,
+.studio-os-aura header,
+.studio-os-aura nav,
+.studio-os-aura [role="dialog"],
+.studio-os-aura .sos-topbar {
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+/* Phones/tablets skip the blur for speed — keep panels readable instead. */
+@media (hover: none), (max-width: 767px) {
+  .studio-os-root.studio-os-aura { --sos-surface: rgba(255, 255, 255, 0.72); --sos-surface-2: rgba(255, 255, 255, 0.55); }
+  .studio-os-root.studio-os-dark.studio-os-aura { --sos-surface: rgba(24, 24, 30, 0.82); --sos-surface-2: rgba(40, 40, 48, 0.7); }
+  .sos-aura-bg span { animation: none; filter: blur(80px); }
+}
+
+.studio-os-root :is(button,a,input,select,textarea):focus-visible {outline: 2px solid var(--sos-primary);outline-offset: 2px;}
+.studio-os-root nav[aria-label="Studio shortcuts"] > button {min-width:44px;min-height:44px;}
+.handoff-form {display:grid;gap:.7rem;min-width:0;}
+.handoff-form label {display:grid;gap:.25rem;font-size:.875rem;}
+.handoff-form :is(input,select,textarea) {background:var(--sos-surface);color:var(--sos-text-1);border:1px solid var(--sos-border);border-radius:.65rem;padding:.55rem .7rem;min-width:0;max-width:100%;}
+.handoff-form button {min-height:40px;padding:.4rem .85rem;border:1px solid var(--sos-border);border-radius:.8rem;}
+
+/* Workspace surfaces and type hierarchy across the portal and Studio OS. */
+.studio-os-root {
+  --sos-canvas: #f2f4f7;
+  --sos-canvas-gradient: var(--sos-canvas);
+  --sos-border: #dce2ea;
+  --sos-surface-2: #edf1f6;
+  --sos-primary: #4e3aad;
+  --sos-ink: #24203d;
+  --sos-violet-soft: #ebe7fa;
+  --sos-shadow: 0 2px 5px rgba(18, 25, 43, .04);
+  --workspace-rail: #191829;
+  --workspace-padding: clamp(16px, 2.8vw, 44px);
+}
+.studio-os-root.studio-os-dark {
+  --sos-canvas: #10121a;
+  --sos-canvas-gradient: var(--sos-canvas);
+  --sos-surface: #191c28;
+  --sos-surface-2: #222637;
+  --sos-border: #353b50;
+  --sos-ink: #eee9ff;
+  --sos-ink-text: #201a36;
+  --sos-primary: #aa99fa;
+  --workspace-rail: #151626;
+}
+.studio-os-root .sos-panel-full { background: var(--sos-canvas); }
+.studio-os-root .sos-card { border-radius: 16px; }
+.studio-os-root .sos-panel:not(.sos-panel-full) { border-radius: 20px; }
+.studio-os-root .sos-panel-full > div > main {
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: var(--workspace-padding);
+}
+.studio-os-root .sos-panel-full > div > main h1,
+.client-workspace .portal-content h1 { font-size: clamp(1.8rem, 2.25vw, 2.65rem); line-height: 1.06; }
+.studio-os-root .sos-panel-full > aside,
+.client-workspace .portal-frame > aside {
+  background: var(--workspace-rail) !important;
+  --sos-surface: #1e1d30;
+  --sos-surface-2: #2e2c44;
+  --sos-text-1: #f5f3ff;
+  --sos-text-2: #d8d5e6;
+  --sos-text-3: #b5b1c6;
+  --sos-border: #3c394f;
+  --sos-primary: #c6b6ff;
+  --sos-ink: #daccff;
+  --sos-ink-text: #291945;
+}
+.studio-os-root .sos-panel-full > aside button[aria-current],
+.client-workspace .portal-frame > aside nav button { border-radius: 12px; }
+.studio-os-root .sos-panel-full > aside button[aria-current="page"] > :first-child { border-radius: 12px; }
+.studio-os-root .sos-topbar, .client-workspace .portal-topbar {
+  border-bottom: 1px solid var(--sos-border);
+  background: color-mix(in srgb, var(--sos-surface) 94%, transparent) !important;
+}
+.client-workspace .portal-location { margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; font-weight: 650; }
+.client-workspace .portal-intro {
+  display: grid;
+  gap: clamp(18px, 3vw, 38px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: end;
+  background: linear-gradient(115deg, #221935, #30254d);
+  color: #f8f5ff;
+  border-radius: 20px;
+  padding: clamp(20px, 3vw, 42px);
+}
+.client-workspace .portal-intro h1 { margin-block: .35em .25em; color: inherit; }
+.client-workspace .portal-intro p { color: #e2d9ef; }
+.portal-eyebrow { font-size: .8rem; font-weight: 650; letter-spacing: .05em; }
+.portal-quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+.portal-quick-links button { display: grid; align-content: center; justify-items: start; gap: 6px; min-height: 76px; padding: 10px; text-align: left; border: 1px solid #6a5b82; border-radius: 12px; background: #3d3057; font-size: .8rem; line-height: 1.2; }
+.portal-quick-links button:hover { background: #51416e; }
+.portal-quick-links strong { font-size: 1.4rem; }
+.portal-mobile-nav-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 16px; padding: 4px; }
+@media (min-width: 650px) { .portal-mobile-nav-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.workspace-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.workspace-filter input, .workspace-filter button { min-height: 42px; border: 1px solid var(--sos-border); border-radius: 10px; padding: 6px 10px; background: var(--sos-surface); color: var(--sos-text-1); }
+.workspace-filter input { flex: 1 1 165px; min-width: 0; }
+.workspace-filter button[aria-pressed="true"] { background: var(--sos-ink); color: var(--sos-ink-text); }
+.workspace-skip { position: fixed; inset: 8px auto auto 8px; transform: translateY(-150%); z-index: 100; background: var(--sos-ink); color: var(--sos-ink-text); padding: 10px 14px; }
+.workspace-skip:focus { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-os-root .sos-card, .studio-os-root .sos-pill-btn, .studio-os-root .sos-jelly { transition: none; }
+  .studio-os-root .sos-pulse-badge { animation: none; }
+}
+
+/* The Studio OS wordmark sits on the dark rail in either theme. */
+.studio-os-root .sos-panel-full > aside > div:first-child > div:first-child img {
+  filter: brightness(0) invert(1) !important;
+}
+.studio-os-root .sos-panel-full > aside button:not([aria-current="page"]):hover,
+.client-workspace .portal-frame > aside nav button:not([aria-current="page"]):hover {
+  background: var(--sos-surface-2);
+}
+.studio-os-root .sos-tabbar { border-radius: 14px; padding: 5px; }
+.studio-os-root .sos-tabbar > button { min-height: 42px; }
+@media (max-width: 480px) {
+  .client-workspace .portal-mobile-nav-grid button svg { display: none; }
+  .studio-os-root .sos-tabbar { scroll-padding-inline: 8px; }
+}
+
+/* 120 FPS mobile compositor tuning: isolate list/card paints & avoid per-frame gradient mask repaints on touch */
+@media (pointer: coarse), (max-width: 767px) {
+  .studio-os-root .sos-card,
+  .studio-os-root .sos-row {
+    contain: layout style;
+  }
+  .studio-os-root .sos-aurora::after {
+    animation: none;
+  }
+  .studio-os-root .sos-orb {
+    filter: blur(18px);
+    will-change: transform;
+  }
+}
+
+/* Native app: fill the screen and stop pull-to-refresh bounce. */
+.studio-os-root { min-height: 100dvh; overscroll-behavior-y: contain; }
