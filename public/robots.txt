@@ -4,3 +4,4 @@ Disallow: /learn
 Disallow: /admin
 Disallow: /checkout
 Disallow: /api/
+Sitemap: https://academy.thechantingstudio.in/sitemap.xml

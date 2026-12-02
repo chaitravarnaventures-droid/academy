@@ -18,7 +18,7 @@ Legend: ✅ done & verified · 🟡 built, needs a provider/credentials · ⬜ n
 - ✅ Home, programs, program detail (curriculum, structured data without ratings), instructor, membership, pricing, waitlist (UTM capture, consent), verify certificate, contact
 - 🟡 Legal pages: placeholder "under legal review" — must be finalised before any sale
 - ⬜ Real trailer, portrait and approved stills (editable slots in place)
-- ⬜ Sitemap (needs the final domain)
+- ✅ Sitemap and robots on academy.thechantingstudio.in
 
 ## Accounts
 - ✅ Sign up (generic responses, no enumeration), sign in, forgot/reset password, safe redirects, sign out
