@@ -1,0 +1,18 @@
+create table public.programs (slug text primary key,title text not null);
+create table public.lessons (id bigint generated always as identity primary key,program text not null references public.programs,position integer not null,title text not null,body text not null default '',published boolean not null default false,unique(program,position));
+create table public.enrollments(student uuid references auth.users,program text references public.programs,primary key(student,program));
+create table public.notebooks(student uuid default auth.uid() references auth.users,id uuid default gen_random_uuid() primary key,title text not null,body text not null default '');
+alter table public.programs enable row level security;
+alter table public.lessons enable row level security;
+alter table public.enrollments enable row level security;
+alter table public.notebooks enable row level security;
+revoke all on public.programs,public.lessons,public.enrollments,public.notebooks from public,anon,authenticated;
+grant select on public.programs to anon,authenticated;
+grant select on public.lessons,public.enrollments to authenticated;
+grant select,insert,update,delete on public.notebooks to authenticated;
+create policy catalog on public.programs for select using(true);
+create policy own_enrollments on public.enrollments for select to authenticated using(student=(select auth.uid()));
+create policy enrolled_published on public.lessons for select to authenticated using(published and exists(select 1 from public.enrollments e where e.program=lessons.program and e.student=(select auth.uid())));
+create policy own_notes on public.notebooks to authenticated using(student=(select auth.uid())) with check(student=(select auth.uid()));
+insert into public.programs values ('foundations','AI Film Foundations'),('storytelling','AI Visual Storytelling'),('pro','AI Filmmaking Pro'),('director','The AI Director Program');
+insert into public.lessons(program,position,title) select p.slug,n,format('%s · Draft lesson %s',p.title,n) from public.programs p cross join lateral generate_series(1,case when p.slug in ('foundations','storytelling') then 36 else 37 end) n;
