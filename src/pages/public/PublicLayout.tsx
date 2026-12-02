@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { ThemeSwitch } from "../../design-system/theme";
 import { useAuth } from "../../lib/auth";
 import { useBusiness } from "./legal";
+import { AcademyLogo } from "../../design-system/Logo";
 
 const LINKS = [
   { to: "/courses", label: "Courses" },
@@ -13,12 +14,10 @@ const LINKS = [
   { to: "/pricing", label: "Pricing" },
 ];
 
-export const Brand: React.FC = () => (
-  <Link to="/" className="flex items-center gap-2.5" aria-label="The Chanting Academy — home">
-    <span className="w-8 h-8 rounded-[10px] flex items-center justify-center" style={{ background: "linear-gradient(135deg,#8B6CFF,#5B3FE4)" }} aria-hidden="true">
-      <span className="w-3.5 h-3.5 rounded-full border-2 border-white" />
-    </span>
-    <span className="text-[15px] font-bold tracking-[-0.01em] whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--sos-text-1)" }}>The Chanting Academy</span>
+export const Brand: React.FC<{ size?: number }> = ({ size = 30 }) => (
+  <Link to="/" className="flex items-center min-w-0" aria-label="The Chanting Academy — home">
+    <span className="hidden sm:inline-flex"><AcademyLogo size={size} /></span>
+    <span className="sm:hidden inline-flex"><AcademyLogo size={size} stacked /></span>
   </Link>
 );
 
@@ -36,7 +35,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       <header className="sticky top-0 z-40 border-b sos-topbar" style={{ borderColor: "var(--sos-border)" }}>
         <div className="max-w-[1280px] mx-auto px-4 md:px-8 h-16 flex items-center gap-6">
           <Brand />
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 ml-4">
+          <nav aria-label="Primary" className="hidden xl:flex items-center gap-1 ml-4">
             {LINKS.map((l) => (
               <NavLink key={l.to} to={l.to} className={({ isActive }) => `h-9 px-3.5 rounded-full inline-flex items-center text-[14px] font-medium transition-colors ${isActive ? "" : "hover:bg-[var(--sos-surface-2)]"}`} style={({ isActive }) => ({ color: isActive ? "var(--sos-text-1)" : "var(--sos-text-2)", background: isActive ? "var(--sos-surface-2)" : undefined })}>
                 {l.label}
@@ -55,7 +54,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 <Link to="/waitlist" className="hidden sm:inline-flex sos-pill-btn sos-glow-primary h-10 px-4 rounded-full text-[14px] font-semibold items-center whitespace-nowrap academy-on-primary" style={{ background: "var(--sos-primary)" }}>Join the waitlist</Link>
               </>
             )}
-            <button type="button" className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "var(--sos-surface-2)", color: "var(--sos-text-1)" }} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
+            <button type="button" className="xl:hidden w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "var(--sos-surface-2)", color: "var(--sos-text-1)" }} onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
               <Menu className="w-5 h-5" />
             </button>
           </div>
@@ -64,7 +63,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
       <AnimatePresence>
         {open && (
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <motion.div className="absolute inset-0 bg-black/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
             <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -20, opacity: 0 }} transition={{ type: "spring", stiffness: 420, damping: 34 }} className="absolute top-3 inset-x-3 sos-card p-4 space-y-1" style={{ background: "var(--sos-surface)" }}>
               <div className="flex items-center justify-between mb-2">

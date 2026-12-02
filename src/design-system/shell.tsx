@@ -9,21 +9,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { ActivePill, ScreenTransition } from "./motion";
 import { ThemeSwitch } from "./theme";
+import { AcademyLogo } from "./Logo";
 
 export interface NavItem { to: string; label: string; icon: React.ReactNode; badge?: number | string; end?: boolean }
 export interface NavGroup { label: string; items: NavItem[] }
 
 const Wordmark: React.FC<{ product: string; collapsed?: boolean }> = ({ product, collapsed }) => (
-  <a href="/" className="flex items-center gap-2.5 min-w-0" aria-label="The Chanting Academy — home">
-    <span className="w-8 h-8 rounded-[10px] shrink-0 flex items-center justify-center" style={{ background: "linear-gradient(135deg,#8B6CFF,#5B3FE4)" }} aria-hidden="true">
-      <span className="w-3.5 h-3.5 rounded-full border-2 border-white" />
-    </span>
-    {!collapsed && (
-      <span className="min-w-0">
-        <span className="block text-[14.5px] font-bold tracking-[-0.01em] text-white truncate" style={{ fontFamily: "Outfit, sans-serif" }}>Chanting Academy</span>
-        <span className="block text-[11.5px] truncate" style={{ color: "var(--sos-text-3)" }}>{product}</span>
-      </span>
-    )}
+  <a href="/" className="flex items-center min-w-0" aria-label="The Chanting Academy — home">
+    <AcademyLogo size={collapsed ? 30 : 32} markOnly={collapsed} stacked sub={product} />
   </a>
 );
 
