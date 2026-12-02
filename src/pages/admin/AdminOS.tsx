@@ -982,11 +982,47 @@ export const AdminSettings: React.FC = () => {
           </div>
         ))}</Q>
       </Card>
+      <BusinessDetails />
       <Card className="mt-4">
         <SectionTitle title="Administrators" sub="Grant and remove staff roles from a student's page." as="h3" />
         <ButtonLink href="/admin/students" size="sm">Open students</ButtonLink>
       </Card>
     </RoleGate>
+  );
+};
+
+/** Business details printed on the Terms, Privacy, Refund, Delivery and Contact pages. */
+const BusinessDetails: React.FC = () => {
+  const [b, setB] = useState<Record<string, string> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    db().from("system_settings").select("value").eq("key", "business").maybeSingle().then(({ data }) => setB((data?.value as any) || {}));
+  }, []);
+  if (!b) return <Loading />;
+  const fields: [string, string, string?][] = [
+    ["legal_name", "Legal entity name"], ["brand", "Brand name"], ["support_email", "Support email (public)"], ["phone", "Phone (public)", "+91 …"],
+    ["address", "Registered office address (public)"], ["gstin", "GSTIN"], ["grievance_officer", "Grievance Officer name"], ["jurisdiction", "Courts / jurisdiction", "New Delhi, India"],
+    ["policies_effective", "Policies effective date", "YYYY-MM-DD"],
+  ];
+  const save = async () => {
+    if (!(await askConfirm("Update the business details?\nThey appear on the public legal and contact pages immediately."))) return;
+    setBusy(true);
+    const { error } = await db().from("system_settings").update({ value: b, updated_at: new Date().toISOString() }).eq("key", "business");
+    setBusy(false);
+    setMsg(error ? error.message : "Saved — the legal pages now show these details.");
+  };
+  return (
+    <Card className="mt-4">
+      <SectionTitle title="Business details" sub="Shown on Terms, Privacy, Refund & Cancellation, Delivery and Contact. Razorpay checks these pages." as="h3" right={<Button tone="primary" size="sm" icon={<Save className="w-4 h-4" />} busy={busy} onClick={save}>Save</Button>} />
+      <div className="grid md:grid-cols-2 gap-3">
+        {fields.map(([k, label, ph]) => (
+          <Field key={k} label={label} className={k === "address" ? "md:col-span-2" : ""}>{(id) => <Input id={id} value={b[k] || ""} placeholder={ph} onChange={(e) => setB({ ...b, [k]: e.target.value })} />}</Field>
+        ))}
+      </div>
+      {msg && <p role="status" className="text-[13px] mt-3" style={{ color: "var(--sos-text-2)" }}>{msg}</p>}
+      <p className="text-[12px] mt-3" style={{ color: "var(--sos-text-3)" }}>Pages: <a className="underline" href="/terms" target="_blank">Terms</a> · <a className="underline" href="/privacy" target="_blank">Privacy</a> · <a className="underline" href="/refunds" target="_blank">Refunds</a> · <a className="underline" href="/delivery" target="_blank">Delivery</a> · <a className="underline" href="/contact" target="_blank">Contact</a></p>
+    </Card>
   );
 };
 

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { ThemeSwitch } from "../../design-system/theme";
 import { useAuth } from "../../lib/auth";
+import { useBusiness } from "./legal";
 
 const LINKS = [
   { to: "/courses", label: "Courses" },
@@ -100,14 +101,24 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
           </div>
           <div className="space-y-2">
             <p className="font-semibold" style={{ color: "var(--sos-text-1)" }}>Legal</p>
-            <Link to="/privacy" className="block hover:underline" style={{ color: "var(--sos-text-2)" }}>Privacy</Link>
-            <Link to="/terms" className="block hover:underline" style={{ color: "var(--sos-text-2)" }}>Terms</Link>
-            <Link to="/refunds" className="block hover:underline" style={{ color: "var(--sos-text-2)" }}>Refunds</Link>
+            <Link to="/terms" className="block hover:underline" style={{ color: "var(--sos-text-2)" }}>Terms of Use</Link>
+            <Link to="/privacy" className="block hover:underline" style={{ color: "var(--sos-text-2)" }}>Privacy Policy</Link>
+            <Link to="/refunds" className="block hover:underline" style={{ color: "var(--sos-text-2)" }}>Refund &amp; Cancellation</Link>
+            <Link to="/delivery" className="block hover:underline" style={{ color: "var(--sos-text-2)" }}>Delivery</Link>
           </div>
         </div>
-        <p className="text-center text-[12px] pb-8" style={{ color: "var(--sos-text-3)" }}>© {new Date().getFullYear()} The Chanting Academy</p>
+        <FooterLegal />
       </footer>
     </div>
+  );
+};
+
+const FooterLegal: React.FC = () => {
+  const b = useBusiness();
+  return (
+    <p className="text-center text-[12px] pb-8 px-4" style={{ color: "var(--sos-text-3)" }}>
+      © {new Date().getFullYear()} {b.brand} · operated by {b.legal_name}{b.gstin ? ` · GSTIN ${b.gstin}` : ""} · <a href={`mailto:${b.support_email}`} className="underline">{b.support_email}</a>
+    </p>
   );
 };
 

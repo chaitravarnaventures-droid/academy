@@ -16,7 +16,7 @@ Legend: ✅ done & verified · 🟡 built, needs a provider/credentials · ⬜ n
 
 ## Public site
 - ✅ Home, programs, program detail (curriculum, structured data without ratings), instructor, membership, pricing, waitlist (UTM capture, consent), verify certificate, contact
-- 🟡 Legal pages: placeholder "under legal review" — must be finalised before any sale
+- ✅ Terms of Use, Privacy Policy (DPDP Act 2023), Refund & Cancellation (7 days, <20% watched), Delivery, Contact — business details editable in Admin → Settings (drafts: have them reviewed by a professional)
 - ⬜ Real trailer, portrait and approved stills (editable slots in place)
 - ✅ Sitemap and robots on academy.thechantingstudio.in
 
@@ -27,7 +27,8 @@ Legend: ✅ done & verified · 🟡 built, needs a provider/credentials · ⬜ n
 
 ## Learning OS
 - ✅ Overview with onboarding, my/explore courses, course view with progress, lesson page, private notebook (autosave, search, delete with confirm), assignments, certificates, notifications, billing, devices, account & appearance, deletion request, support
-- 🟡 Video playback: locked until DRM is verified; lesson notes/exercise render when published
+- ✅ VdoCipher DRM playback: server-issued OTP, moving watermark, 2 devices / 1 stream lease, observed-progress completion
+- ✅ Director's Room: Instagram subscribers verified by hand (30-day access), separate from programs
 - ⬜ Assignment submission form & file uploads (tables + RLS ready)
 
 ## Admin OS
@@ -36,8 +37,8 @@ Legend: ✅ done & verified · 🟡 built, needs a provider/credentials · ⬜ n
 
 ## Commerce & playback (fail closed)
 - 🟡 Razorpay abstraction: order creation, payment & webhook signature verification (unit-tested); endpoints return 503
-- 🟡 DRM abstraction (VdoCipher OTP + masked watermark); endpoint returns 503
+- ✅ VdoCipher connected (key confirmed working by the owner); Media Vault uploads direct to VdoCipher
 - ⬜ Order → payment → entitlement transaction, refunds, subscriptions lifecycle, device/lease enforcement — after provider accounts are verified
 
 ## Not production-ready until
-Legal pages final · Razorpay verified & webhooks tested · DRM verified · real lessons published · admin MFA on.
+Business address/phone/GSTIN filled in · legal review · Razorpay verified & webhooks tested · real lessons published · admin MFA on.

@@ -68,6 +68,7 @@ export const HomePage: React.FC = () => {
     ["Which tools are taught?", "The thinking — shot language, light, story, continuity and editing — comes first, so it carries across tools. Each program lists the specific tools it uses before you enroll."],
     ["Is this about prompts?", "Prompts are one part. The programs teach direction: what a shot should do, why, and how to get there with any tool, then how to edit it into a film."],
     ["When do the programs open?", "They're in production. Join the waitlist and you'll hear first when each one opens, with the final price and access terms."],
+    ["What if it isn't right for me?", "Every program has a 7-day refund: if you ask within 7 days of purchase and have watched less than 20%, you get your money back in full. See the Refund & Cancellation Policy."],
     ["Do I get a certificate?", "Students who complete a program receive an Academy-issued course completion certificate. It is not an external accreditation."],
   ];
   return (
@@ -330,7 +331,7 @@ export const CourseDetailPage: React.FC = () => {
               ) : (
                 <ButtonLink href={`/waitlist?course=${c.slug}`} tone="primary" size="lg" className="w-full">Join the waitlist</ButtonLink>
               )}
-              <p className="text-[12px] text-center" style={{ color: "var(--sos-text-3)" }}>See the <Link to="/refunds" className="underline">refund policy</Link>.</p>
+              <p className="text-[12px] text-center" style={{ color: "var(--sos-text-3)" }}>7-day refund if you've watched under 20% · <Link to="/refunds" className="underline">Refund policy</Link></p>
             </div>
           </Card>
           <Card>
@@ -396,7 +397,7 @@ export const PricingPage: React.FC = () => {
   return (
     <Container className="py-12">
       <h1 className="sos-display text-[36px] md:text-[46px] font-semibold tracking-[-0.02em]" style={{ color: "var(--sos-text-1)" }}>Pricing</h1>
-      <p className="text-[15.5px] mt-2 max-w-2xl" style={{ color: "var(--sos-text-2)" }}>One-time program purchases in INR. Prices below are proposed; the final price, taxes and access period are shown at checkout before you pay.</p>
+      <p className="text-[15.5px] mt-2 max-w-2xl" style={{ color: "var(--sos-text-2)" }}>One-time program purchases in INR. Prices below are proposed; the final price, taxes and access period are shown at checkout before you pay. Every program has a <Link to="/refunds" className="underline">7-day refund</Link> if you've watched under 20%.</p>
       {loading ? <Loading /> : error ? <ErrorState message={error} /> : (
         <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-8">
           {courses.map((c) => (
@@ -482,33 +483,6 @@ export const WaitlistPage: React.FC = () => {
   );
 };
 
-export const ContactPage: React.FC = () => {
-  useSeo("Contact");
-  return (
-    <Container className="py-12 max-w-[720px]">
-      <h1 className="sos-display text-[36px] font-semibold" style={{ color: "var(--sos-text-1)" }}>Contact</h1>
-      <p className="text-[15.5px] mt-3" style={{ color: "var(--sos-text-2)" }}>For program questions, enrolment help or partnerships, message the studio through <a className="underline" href="https://www.thechantingstudio.in/" target="_blank" rel="noopener">thechantingstudio.in</a> or on Instagram at <a className="underline" href="https://www.instagram.com/notshaam/" target="_blank" rel="noopener noreferrer">@notshaam</a>.</p>
-    </Container>
-  );
-};
-
-export const LegalPage: React.FC<{ kind: "privacy" | "terms" | "refunds" }> = ({ kind }) => {
-  const title = { privacy: "Privacy notice", terms: "Terms of use", refunds: "Refund policy" }[kind];
-  useSeo(title);
-  return (
-    <Container className="py-12 max-w-[760px]">
-      <h1 className="sos-display text-[36px] font-semibold" style={{ color: "var(--sos-text-1)" }}>{title}</h1>
-      <div className="mt-6"><Unavailable title="Draft — under legal review" body={<p>The final {title.toLowerCase()} will be published here before any program goes on sale. Nothing can be purchased until then.</p>} /></div>
-      {kind === "privacy" && (
-        <div className="mt-6 space-y-3 text-[15px]" style={{ color: "var(--sos-text-2)" }}>
-          <p>What we collect today: if you join the waitlist, your email, optional name, the program you chose and whether you opted in to news. If you create an account, your email and display name.</p>
-          <p>We use anonymous page-view and learning events to improve the Academy. We honour Global Privacy Control and Do Not Track. We never sell personal data.</p>
-        </div>
-      )}
-    </Container>
-  );
-};
-
 export const VerifyPage: React.FC = () => {
   useSeo("Verify a certificate");
   const [code, setCode] = useState("");
@@ -548,7 +522,7 @@ export const CheckoutPage: React.FC = () => {
   return (
     <Container className="py-12 max-w-[640px]">
       <h1 className="sos-display text-[34px] font-semibold" style={{ color: "var(--sos-text-1)" }}>Checkout</h1>
-      <div className="mt-6"><Unavailable title="Enrolment isn't open yet" body={<><p>Payments are switched off until the payment provider is verified and the legal terms are final. You won't be charged.</p><p><Link to="/waitlist" className="underline">Join the waitlist</Link> to hear when it opens.</p></>} /></div>
+      <div className="mt-6"><Unavailable title="Enrolment isn't open yet" body={<><p>Payments open once our payment partner activates the account. You won't be charged. When it opens: <Link to="/terms" className="underline">Terms</Link> · <Link to="/refunds" className="underline">7-day refunds</Link> · <Link to="/delivery" className="underline">instant online delivery</Link>.</p><p><Link to="/waitlist" className="underline">Join the waitlist</Link> to hear when it opens.</p></>} /></div>
     </Container>
   );
 };

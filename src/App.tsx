@@ -4,7 +4,8 @@ import { ThemeProvider } from "./design-system/theme";
 import { AuthProvider } from "./lib/auth";
 import { Loading, ErrorState } from "./design-system/ui";
 import { PublicLayout } from "./pages/public/PublicLayout";
-import { CheckoutPage, ContactPage, CourseDetailPage, CoursesPage, HomePage, InstructorPage, LegalPage, MembershipPage, NotFoundPage, PricingPage, VerifyPage, WaitlistPage } from "./pages/public/pages";
+import { CheckoutPage, CourseDetailPage, CoursesPage, HomePage, InstructorPage, MembershipPage, NotFoundPage, PricingPage, VerifyPage, WaitlistPage } from "./pages/public/pages";
+import { ContactPage, DeliveryPage, PrivacyPage, RefundsPage, TermsPage } from "./pages/public/legal";
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from "./pages/auth/AuthPages";
 
 const Learn = lazy(() => import("./pages/learn/LearnOS").then((m) => ({ default: m.LearnLayout })));
@@ -45,9 +46,10 @@ export const App: React.FC = () => (
             <Route path="/waitlist" element={pub(<WaitlistPage />)} />
             <Route path="/contact" element={pub(<ContactPage />)} />
             <Route path="/verify" element={pub(<VerifyPage />)} />
-            <Route path="/privacy" element={pub(<LegalPage kind="privacy" />)} />
-            <Route path="/terms" element={pub(<LegalPage kind="terms" />)} />
-            <Route path="/refunds" element={pub(<LegalPage kind="refunds" />)} />
+            <Route path="/privacy" element={pub(<PrivacyPage />)} />
+            <Route path="/terms" element={pub(<TermsPage />)} />
+            <Route path="/refunds" element={pub(<RefundsPage />)} />
+            <Route path="/delivery" element={pub(<DeliveryPage />)} />
             <Route path="/checkout/*" element={pub(<CheckoutPage />)} />
             <Route path="/login" element={pub(<LoginPage />)} />
             <Route path="/register" element={pub(<RegisterPage />)} />
