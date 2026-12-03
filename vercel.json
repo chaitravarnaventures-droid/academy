@@ -34,7 +34,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://player.vdocipher.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://lkbvknfpaniyivmpiqhl.supabase.co wss://lkbvknfpaniyivmpiqhl.supabase.co https://*.amazonaws.com; frame-src https://player.vdocipher.com; media-src 'self' blob: https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://player.vdocipher.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://lkbvknfpaniyivmpiqhl.supabase.co wss://lkbvknfpaniyivmpiqhl.supabase.co https://*.amazonaws.com https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://player.vdocipher.com https://api.razorpay.com https://checkout.razorpay.com; media-src 'self' blob: https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         }
       ]
     },

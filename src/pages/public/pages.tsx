@@ -8,6 +8,8 @@ import { getCourse, joinWaitlist, listCourses, type CourseWithCurriculum } from 
 import { backendConfigured, supabase } from "../../lib/supabase";
 import { formatMoney, plural } from "../../lib/format";
 import { track } from "../../lib/analytics";
+import { useAuth } from "../../lib/auth";
+import { academyApi } from "../../design-system/ProtectedPlayer";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const reveal = { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.5, ease: EASE } };
@@ -517,12 +519,81 @@ export const VerifyPage: React.FC = () => {
   );
 };
 
+declare global { interface Window { Razorpay?: any } }
+const loadRzp = () => new Promise<boolean>((ok) => {
+  if (window.Razorpay) return ok(true);
+  const sc = document.createElement("script");
+  sc.src = "https://checkout.razorpay.com/v1/checkout.js";
+  sc.onload = () => ok(true);
+  sc.onerror = () => ok(false);
+  document.head.appendChild(sc);
+});
+
 export const CheckoutPage: React.FC = () => {
   useSeo("Checkout", undefined, true);
+  const [sp] = useSearchParams();
+  const slug = sp.get("course") || "";
+  const { user } = useAuth();
+  const [course, setCourse] = useState<CourseWithCurriculum | null | undefined>(undefined);
+  const [coupon, setCoupon] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!slug) return setCourse(null);
+    getCourse(slug).then((r) => setCourse(r?.course || null)).catch(() => setCourse(null));
+  }, [slug]);
+
+  const pay = async () => {
+    setBusy(true);
+    setMsg("");
+    const o: any = await academyApi("/api/checkout/create-order", { courseSlug: slug, couponCode: coupon.trim() || undefined });
+    if (!o.ok) { setBusy(false); return setMsg(o.message || "Couldn't start checkout."); }
+    if (!(await loadRzp())) { setBusy(false); return setMsg("Couldn't load the payment window. Check your connection or disable blockers."); }
+    const rzp = new window.Razorpay({
+      key: o.keyId, order_id: o.providerOrderId, amount: o.amount, currency: o.currency,
+      name: "The Chanting Academy", description: o.title, prefill: { email: o.email }, theme: { color: "#5B3FE4" },
+      handler: async (r: any) => {
+        setMsg("Confirming your payment…");
+        const v: any = await academyApi("/api/checkout/verify", r);
+        setBusy(false);
+        if (v.ok) { setDone(true); } else setMsg(v.message || "We're confirming your payment. Check My learning in a minute.");
+      },
+      modal: { ondismiss: () => setBusy(false) },
+    });
+    rzp.on("payment.failed", (e: any) => { setBusy(false); setMsg(e?.error?.description || "Payment failed. You weren't charged — try again."); });
+    rzp.open();
+  };
+
   return (
     <Container className="py-12 max-w-[640px]">
       <h1 className="sos-display text-[34px] font-semibold" style={{ color: "var(--sos-text-1)" }}>Checkout</h1>
-      <div className="mt-6"><Unavailable title="Enrolment isn't open yet" body={<><p>Payments open once our payment partner activates the account. You won't be charged. When it opens: <Link to="/terms" className="underline">Terms</Link> · <Link to="/refunds" className="underline">7-day refunds</Link> · <Link to="/delivery" className="underline">instant online delivery</Link>.</p><p><Link to="/waitlist" className="underline">Join the waitlist</Link> to hear when it opens.</p></>} /></div>
+      <div className="mt-6">
+        {course === undefined ? <Loading /> : !course ? <EmptyState title="Choose a program first" body="Pick a program to enrol in." action={<ButtonLink href="/courses">See programs</ButtonLink>} /> : done ? (
+          <Card className="space-y-3">
+            <StatusChip tone="ok" icon={<Check className="w-3.5 h-3.5" />}>Payment confirmed</StatusChip>
+            <p className="text-[18px] font-semibold" style={{ color: "var(--sos-text-1)" }}>You're enrolled in {course.title}.</p>
+            <ButtonLink href="/learn" tone="primary">Go to My learning</ButtonLink>
+          </Card>
+        ) : (
+          <Card className="space-y-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-[18px] font-semibold" style={{ color: "var(--sos-text-1)" }}>{course.title}</p>
+              <p className="sos-num text-[22px] font-semibold sos-tabular" style={{ color: "var(--sos-text-1)" }}>{course.price_paise != null ? formatMoney(course.price_paise, course.currency) : "—"}</p>
+            </div>
+            {!user ? (
+              <ButtonLink href={`/login?next=${encodeURIComponent(`/checkout?course=${slug}`)}`} tone="primary" className="w-full">Sign in to enrol</ButtonLink>
+            ) : (
+              <>
+                <Field label="Coupon code (optional)">{(id) => <Input id={id} value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} maxLength={40} />}</Field>
+                <Button tone="primary" size="lg" className="w-full" busy={busy} disabled={busy} onClick={pay}>Pay securely with Razorpay</Button>
+              </>
+            )}
+            {msg && <p role="status" className="text-[14px]" style={{ color: "var(--sos-text-2)" }}>{msg}</p>}
+            <p className="text-[12.5px]" style={{ color: "var(--sos-text-3)" }}>Final amount is confirmed in the Razorpay window. Access starts the moment payment is confirmed. <Link to="/terms" className="underline">Terms</Link> · <Link to="/refunds" className="underline">7-day refund if under 20% watched</Link> · <Link to="/delivery" className="underline">Delivery</Link></p>
+          </Card>
+        )}
+      </div>
     </Container>
   );
 };

@@ -1,28 +1,43 @@
 /**
- * POST /api/checkout/create-order  { courseSlug, couponCode? }
- * Fails closed: until payments are configured AND the `checkout` flag is on, returns 503.
- * When enabled: validates the session, prices the course from the database, applies the
- * coupon server-side, records the order, then creates the provider order.
+ * POST /api/checkout/create-order { courseSlug, couponCode? }
+ * Price is computed in the database (checkout_create_order); the client's idea of a price is never used.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 import { razorpay } from "../../server/payments.js";
-import { bearer, rawBody, send } from "../../server/http.js";
+import { bearer, jsonBody, send } from "../../server/http.js";
+import { serverClient, serverToken, userClient } from "../../server/supabase.js";
 
 const Body = z.object({ courseSlug: z.string().regex(/^[a-z0-9-]{1,80}$/), couponCode: z.string().max(40).optional() });
+const MSG: Record<string, string> = {
+  checkout_off: "Enrolment isn't open yet.",
+  not_for_sale: "This program isn't on sale right now.",
+  already_owned: "You already have access to this program.",
+  bad_coupon: "That code isn't valid for this program.",
+  total_too_low: "That code brings the total below ₹1. Contact us for complimentary access.",
+  sign_in_required: "Please sign in to enrol.",
+};
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
   const provider = razorpay();
-  if (!provider.configured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return send(res, 503, { error: "checkout_unavailable", message: "Enrolment isn't open yet." });
-  if (!bearer(req)) return send(res, 401, { error: "sign_in_required" });
-  let parsed;
-  try {
-    parsed = Body.safeParse(JSON.parse(await rawBody(req, 4096)));
-  } catch {
-    return send(res, 400, { error: "invalid_body" });
-  }
+  if (!provider.configured() || !serverToken()) return send(res, 503, { error: "checkout_unavailable", message: MSG.checkout_off });
+  const token = bearer(req);
+  if (!token) return send(res, 401, { error: "sign_in_required", message: MSG.sign_in_required });
+  const parsed = Body.safeParse(await jsonBody(req));
   if (!parsed.success) return send(res, 400, { error: "invalid_body" });
-  // Live order creation is intentionally not wired until the provider account is verified.
-  return send(res, 503, { error: "checkout_unavailable", message: "Enrolment isn't open yet." });
+  try {
+    const sb = userClient(token);
+    const { data: u } = await sb.auth.getUser(token);
+    const { data: o, error } = await sb.rpc("checkout_create_order", { p_slug: parsed.data.courseSlug, p_coupon: parsed.data.couponCode || null });
+    if (error) return send(res, 500, { error: "order_failed", message: "Couldn't start checkout. Try again." });
+    if (!o?.ok) return send(res, 400, { error: o?.error, message: MSG[o?.error] || "Couldn't start checkout." });
+    const test = provider.keyId().startsWith("rzp_test_");
+    const { providerOrderId } = await provider.createOrder({ amountPaise: o.total, currency: o.currency, receipt: o.order_id, notes: { order_id: o.order_id, user_id: u.user?.id || "" } });
+    const { data: ok } = await serverClient().rpc("server_attach_order", { p_token: serverToken(), p_order: o.order_id, p_provider_order: providerOrderId, p_test: test });
+    if (!ok) return send(res, 500, { error: "order_failed", message: "Couldn't start checkout. Try again." });
+    return send(res, 200, { keyId: provider.keyId(), providerOrderId, amount: o.total, discount: o.discount, currency: o.currency, title: o.title, email: u.user?.email || "", test });
+  } catch {
+    return send(res, 502, { error: "provider_unavailable", message: "The payment service didn't respond. Try again in a moment." });
+  }
 }

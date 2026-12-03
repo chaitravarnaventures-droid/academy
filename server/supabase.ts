@@ -7,3 +7,9 @@ export function userClient(token: string): SupabaseClient {
   if (!url || !key || !url.includes("lkbvknfpaniyivmpiqhl")) throw new Error("backend_not_configured");
   return createClient(url, key, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
 }
+
+/** No user JWT: only for server_* RPCs, which are gated by ACADEMY_SERVER_TOKEN. */
+export function serverClient(): SupabaseClient {
+  return userClient(process.env.VITE_SUPABASE_ANON_KEY || "");
+}
+export const serverToken = () => process.env.ACADEMY_SERVER_TOKEN || "";

@@ -10,6 +10,9 @@ export interface PaymentProvider {
   createOrder(input: { amountPaise: number; currency: string; receipt: string; notes?: Record<string, string> }): Promise<{ providerOrderId: string }>;
   verifyPaymentSignature(input: { providerOrderId: string; providerPaymentId: string; signature: string }): boolean;
   verifyWebhook(rawBody: string, signatureHeader: string | undefined): boolean;
+  fetchPayment(id: string): Promise<any>;
+  capture(id: string, amount: number, currency: string): Promise<any>;
+  keyId(): string;
 }
 
 const safeEqualHex = (a: string, b: string) => {
@@ -36,6 +39,17 @@ export function razorpay(env = process.env): PaymentProvider {
       if (!res.ok) throw new Error(`provider_error_${res.status}`);
       const j = (await res.json()) as { id: string };
       return { providerOrderId: j.id };
+    },
+    keyId: () => keyId || "",
+    async fetchPayment(id) {
+      const r = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(id)}`, { headers: { Authorization: `Basic ${Buffer.from(`${keyId}:${secret}`).toString("base64")}` } });
+      if (!r.ok) throw new Error(`provider_error_${r.status}`);
+      return r.json();
+    },
+    async capture(id, amount, currency) {
+      const r = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(id)}/capture`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Basic ${Buffer.from(`${keyId}:${secret}`).toString("base64")}` }, body: JSON.stringify({ amount, currency }) });
+      if (!r.ok) throw new Error(`provider_error_${r.status}`);
+      return r.json();
     },
     verifyPaymentSignature({ providerOrderId, providerPaymentId, signature }) {
       if (!secret) return false;

@@ -161,7 +161,7 @@ export const AdminOverview: React.FC = () => {
             <div className="grid lg:grid-cols-2 gap-4 mt-4">
               <Card>
                 <SectionTitle title="Verified revenue" sub="Paid, non-test orders. Currencies are never added together." as="h3" />
-                {Object.keys(q.data.revenue).length === 0 ? <p className="text-[14px]" style={{ color: "var(--sos-text-3)" }}>No paid orders yet — checkout is switched off.</p> : Object.entries(q.data.revenue).map(([c, v]) => <p key={c} className="sos-num text-[26px] font-semibold sos-tabular" style={{ color: "var(--sos-text-1)" }}>{formatMoney(v, c)}</p>)}
+                {Object.keys(q.data.revenue).length === 0 ? <p className="text-[14px]" style={{ color: "var(--sos-text-3)" }}>No paid orders yet.</p> : Object.entries(q.data.revenue).map(([c, v]) => <p key={c} className="sos-num text-[26px] font-semibold sos-tabular" style={{ color: "var(--sos-text-1)" }}>{formatMoney(v, c)}</p>)}
               </Card>
               <Card>
                 <SectionTitle title="Courses" as="h3" right={<ButtonLink href="/admin/courses" size="sm">Open</ButtonLink>} />
@@ -874,7 +874,7 @@ export const AdminOrders: React.FC = () => {
   return (
     <RoleGate role="finance_admin">
       <PageHeader title="Orders" sub="Gross, discount, tax and total are shown separately. Test orders are labelled." actions={<Button size="sm" icon={<Download className="w-4 h-4" />} onClick={() => downloadCsv("academy-orders.csv", (q.data as any[]) || [])} disabled={!(q.data as any[])?.length}>Export CSV</Button>} />
-      <Unavailable title="Payments are switched off" body="Checkout stays disabled until Razorpay keys are added to Vercel and webhooks are verified. No real money can be taken." />
+      <p className="text-[13px]" style={{ color: "var(--sos-text-3)" }}>Live Razorpay payments. Refunds: issue them in the Razorpay dashboard — the webhook records them here and removes access on a full refund.</p>
       <div className="mt-4"><Q q={q}>{(q.data as any[])?.length ? (
         <Table head={["Date", "Subtotal", "Discount", "Tax", "Total", "Status"]}>{(q.data as any[]).map((o) => <tr key={o.id}><Td>{formatDate(o.created_at)}</Td><Td className="sos-tabular">{formatMoney(o.subtotal_paise, o.currency)}</Td><Td className="sos-tabular">{formatMoney(o.discount_paise, o.currency)}</Td><Td className="sos-tabular">{formatMoney(o.tax_paise, o.currency)}</Td><Td className="sos-tabular font-semibold">{formatMoney(o.total_paise, o.currency)}{o.test_mode && " · test"}</Td><Td><Chip s={o.status} /></Td></tr>)}</Table>
       ) : <EmptyState icon={<Receipt className="w-5 h-5" />} title="No orders yet" />}</Q></div>
@@ -1029,7 +1029,6 @@ export const AdminIntegrations: React.FC = () => {
 export const AdminSettings: React.FC = () => {
   const q = useQuery(() => db().from("feature_flags").select("*").order("key"), []);
   const toggle = async (f: any) => {
-    if (f.key === "checkout" && !f.enabled) return void askConfirm({ title: "Checkout can't be switched on yet", message: "Payments need verified provider keys and webhooks first.", confirmLabel: "OK", tone: "neutral" });
     if (f.key === "protected_playback" && !f.enabled) {
       const r: any = await academyApi("/api/media", { action: "ping" });
       if (!r.ok) return void askConfirm({ title: "VdoCipher isn't reachable", message: "Check the API secret in Vercel before switching playback on.", confirmLabel: "OK", tone: "neutral" });
