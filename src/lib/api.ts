@@ -5,7 +5,9 @@ import { CURRICULUM } from "../content/curriculum";
 export interface CourseRow {
   id: string; slug: string; code: string | null; title: string; subtitle: string | null; summary: string | null; audience: string | null;
   duration_label: string | null; outcome: string | null; status: string; price_paise: number | null; currency: string; access_days: number | null;
-  lifetime_access: boolean; sale_enabled: boolean; thumbnail_url: string | null; trailer_url: string | null; position: number; required_tools: string[]; prerequisites: string | null;
+  lifetime_access: boolean; sale_enabled: boolean;
+  /** From the database sale guard (course_sale_status): true only when checkout would accept it. */
+  purchasable: boolean; thumbnail_url: string | null; trailer_url: string | null; position: number; required_tools: string[]; prerequisites: string | null;
 }
 export interface ModuleRow { id: string; course_id: string; position: number; title: string; summary: string | null }
 export interface LessonRow {
@@ -20,7 +22,7 @@ const COURSE_COLS = "id, slug, code, title, subtitle, summary, audience, duratio
 function fallbackCourses(): CourseWithCurriculum[] {
   return CURRICULUM.map((c, i) => ({
     id: `planned-${c.slug}`, slug: c.slug, code: c.code, title: c.title, subtitle: null, summary: c.summary, audience: c.audience, duration_label: c.hours,
-    outcome: c.outcome, status: "coming_soon", price_paise: c.pricePaise, currency: "INR", access_days: null, lifetime_access: false, sale_enabled: false,
+    outcome: c.outcome, status: "coming_soon", price_paise: c.pricePaise, currency: "INR", access_days: null, lifetime_access: false, sale_enabled: false, purchasable: false,
     thumbnail_url: null, trailer_url: null, position: i + 1, required_tools: [], prerequisites: null,
     modules: c.modules.map((m, mi) => ({
       id: `${c.slug}-m${mi}`, course_id: c.slug, position: mi + 1, title: m.title, summary: null,
@@ -49,18 +51,22 @@ export async function listCourses(): Promise<{ courses: CourseWithCurriculum[]; 
 
 async function loadLive(): Promise<{ courses: CourseWithCurriculum[]; source: "live" }> {
   const s = supabase!;
-  const [c, m, l] = await Promise.all([
+  const [c, m, l, g] = await Promise.all([
     s.from("courses").select(COURSE_COLS).order("position"),
     s.from("course_modules").select("id, course_id, position, title, summary").order("position"),
     s.from("lessons").select("id, course_id, module_id, position, slug, title, description, objective, est_minutes, is_free_preview, status, publish_at").order("position"),
+    // The sale guard lives in the database; if it can't be read, nothing is shown as buyable.
+    s.rpc("course_sale_status").then((r) => r, () => ({ data: null, error: true })),
   ]);
+  const buyable = new Set(((g as any)?.data || []).filter((x: any) => x.purchasable).map((x: any) => x.slug as string));
   if (c.error || m.error || l.error) throw new Error((c.error || m.error || l.error)!.message);
   const lessons = (l.data || []) as LessonRow[];
   const modules = (m.data || []) as ModuleRow[];
   return {
     source: "live",
-    courses: ((c.data || []) as CourseRow[]).map((course) => ({
+    courses: ((c.data || []) as Omit<CourseRow, "purchasable">[]).map((course) => ({
       ...course,
+      purchasable: buyable.has(course.slug),
       modules: modules.filter((x) => x.course_id === course.id).map((mod) => ({ ...mod, lessons: lessons.filter((x) => x.module_id === mod.id) })),
     })),
   };

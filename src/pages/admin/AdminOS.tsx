@@ -213,6 +213,24 @@ export const AdminCourses: React.FC = () => {
   );
 };
 
+const GUARD_REASON: Record<string, string> = {
+  checkout_off: "Checkout is switched off in Feature flags.",
+  not_for_sale: "“On sale” is off (or there's no price).",
+  not_published: "The course status isn't “published”.",
+};
+/** What the database checkout guard says about this course right now (saved values, not unsaved edits). */
+const SaleGuardNote: React.FC<{ guard: { purchasable: boolean; reason: string | null; ready_lessons: number; min_lessons: number } | null }> = ({ guard }) => {
+  if (!guard) return <p className="text-[12.5px]" style={{ color: "var(--sos-text-3)" }}>Buyable: no — the sale check couldn't be read.</p>;
+  const lessons = `${guard.ready_lessons} of ${guard.min_lessons} required lessons are published with ready video.`;
+  return (
+    <div className="text-[12.5px] space-y-1" role="status" style={{ color: "var(--sos-text-3)" }}>
+      <p>{guard.purchasable ? <StatusChip tone="ok">Buyable now</StatusChip> : <StatusChip tone="muted">Not buyable — public page shows “Join the waitlist”</StatusChip>}</p>
+      {!guard.purchasable && guard.reason && <p>{guard.reason === "too_few_lessons" ? `Not enough lessons: ${lessons}` : GUARD_REASON[guard.reason] || guard.reason}</p>}
+      <p>{lessons} The minimum is the <code>min_published_lessons_for_sale</code> setting.</p>
+    </div>
+  );
+};
+
 const LESSON_STATUSES = ["planned", "draft", "scheduled", "published", "archived"];
 
 export const AdminCourseBuilder: React.FC = () => {
@@ -226,16 +244,19 @@ export const AdminCourseBuilder: React.FC = () => {
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [openLesson, setOpenLesson] = useState<string | null>(null);
+  const [guard, setGuard] = useState<{ purchasable: boolean; reason: string | null; ready_lessons: number; min_lessons: number } | null>(null);
 
   const load = useCallback(async () => {
     const s = db();
-    const [c, m, l] = await Promise.all([
+    const [c, m, l, g] = await Promise.all([
       s.from("courses").select("*").eq("id", id).maybeSingle(),
       s.from("course_modules").select("*").eq("course_id", id).order("position"),
       s.from("lessons").select("*").eq("course_id", id).order("position"),
+      s.rpc("course_sale_status"),
     ]);
     if (c.error || !c.data) return setError(c.error?.message || "Course not found.");
     setCourse(c.data);
+    setGuard(((g.data as any[]) || []).find((x) => x.slug === c.data.slug) || null);
     setModules(m.data || []);
     setLessons(l.data || []);
     setDirty(false);
@@ -263,7 +284,7 @@ export const AdminCourseBuilder: React.FC = () => {
     if (course.sale_enabled && (course.price_paise == null || (!course.lifetime_access && !course.access_days))) {
       return void askConfirm({ title: "Set the price and access period first", message: "A course can only go on sale with a price and either lifetime access or a number of access days.", confirmLabel: "OK", tone: "neutral" });
     }
-    if (course.sale_enabled && !(await askConfirm(`Put “${course.title}” on sale?\nCheckout itself stays off until payments are verified, but the course will show as enrolling.`))) return;
+    if (course.sale_enabled && !(await askConfirm(`Put “${course.title}” on sale?\nStudents can only pay once it is published and has enough published lessons with ready video; until then the public page keeps showing “Join the waitlist”.`))) return;
     setBusy(true);
     const { title, slug, code, subtitle, summary, audience, duration_label, outcome, status, price_paise, access_days, lifetime_access, sale_enabled, seo_title, seo_description, prerequisites } = course;
     const { error: e } = await db().from("courses").update({ title, slug, code, subtitle, summary, audience, duration_label, outcome, status, price_paise, access_days: lifetime_access ? null : access_days, lifetime_access, sale_enabled, seo_title, seo_description, prerequisites }).eq("id", id);
@@ -370,6 +391,7 @@ export const AdminCourseBuilder: React.FC = () => {
             <div className="flex items-center justify-between"><span className="text-[14px]" style={{ color: "var(--sos-text-2)" }}>Lifetime access</span><Switch checked={!!course.lifetime_access} onChange={(v) => set("lifetime_access", v)} label="Lifetime access" /></div>
             {!course.lifetime_access && <Field label="Access period (days)">{(fid) => <Input id={fid} inputMode="numeric" value={course.access_days ?? ""} onChange={(e) => set("access_days", e.target.value === "" ? null : Math.max(1, Math.floor(Number(e.target.value))))} />}</Field>}
             <div className="flex items-center justify-between"><span className="text-[14px]" style={{ color: "var(--sos-text-2)" }}>On sale</span><Switch checked={!!course.sale_enabled} onChange={(v) => set("sale_enabled", v)} label="On sale" /></div>
+            <SaleGuardNote guard={guard} />
           </Card>
           <Card className="space-y-3">
             <SectionTitle title="Search" as="h3" />

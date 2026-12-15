@@ -16,7 +16,7 @@ const reveal = { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0
 
 const lessonTotal = (c: CourseWithCurriculum) => c.modules.reduce((n, m) => n + m.lessons.length, 0);
 const courseState = (c: CourseWithCurriculum) =>
-  c.status === "published" && c.sale_enabled ? { tone: "ok" as const, label: "Enrolling" } : c.status === "published" ? { tone: "info" as const, label: "Available" } : { tone: "warn" as const, label: "Coming soon" };
+  c.purchasable ? { tone: "ok" as const, label: "Enrolling" } : c.status === "published" ? { tone: "info" as const, label: "Available" } : { tone: "warn" as const, label: "Coming soon" };
 
 function useCourses() {
   const [state, set] = useState<{ courses: CourseWithCurriculum[]; source: string; error?: string; loading: boolean }>({ courses: [], source: "", loading: true });
@@ -59,6 +59,14 @@ const CourseCard: React.FC<{ c: CourseWithCurriculum }> = ({ c }) => {
     </motion.div>
   );
 };
+
+/** Enroll only when the database sale guard says the course can be bought; otherwise the waitlist. */
+const EnrollButton: React.FC<{ c: CourseWithCurriculum; size?: "sm" | "lg" }> = ({ c, size }) =>
+  c.purchasable ? (
+    <ButtonLink href={`/checkout?course=${c.slug}`} tone="primary" size={size} className="w-full">Enroll</ButtonLink>
+  ) : (
+    <ButtonLink href={`/waitlist?program=${c.slug}`} tone="primary" size={size} className="w-full">Join the waitlist</ButtonLink>
+  );
 
 // ───────────────────────────────────────────── Home
 export const HomePage: React.FC = () => {
@@ -328,11 +336,7 @@ export const CourseDetailPage: React.FC = () => {
               {c.sale_enabled ? (c.lifetime_access ? "Lifetime access" : `${c.access_days} days of access`) : "Final price and access terms are confirmed when the program opens."}
             </p>
             <div className="mt-5 space-y-2">
-              {c.sale_enabled ? (
-                <ButtonLink href={`/checkout?course=${c.slug}`} tone="primary" size="lg" className="w-full">Enroll</ButtonLink>
-              ) : (
-                <ButtonLink href={`/waitlist?course=${c.slug}`} tone="primary" size="lg" className="w-full">Join the waitlist</ButtonLink>
-              )}
+              <EnrollButton c={c} size="lg" />
               <p className="text-[12px] text-center" style={{ color: "var(--sos-text-3)" }}>7-day refund if you've watched under 20% · <Link to="/refunds" className="underline">Refund policy</Link></p>
             </div>
           </Card>
@@ -409,7 +413,10 @@ export const PricingPage: React.FC = () => {
               <p className="sos-num text-[30px] font-semibold mt-3 sos-tabular" style={{ color: "var(--sos-text-1)" }}>{formatMoney(c.price_paise, c.currency)}</p>
               <p className="text-[12.5px]" style={{ color: "var(--sos-text-3)" }}>{c.sale_enabled ? "One-time" : "Proposed · not yet on sale"}</p>
               <p className="text-[13.5px] mt-3 flex-1" style={{ color: "var(--sos-text-2)" }}>{c.outcome}</p>
-              <div className="mt-5"><ButtonLink href={`/courses/${c.slug}`} size="sm" className="w-full">Details</ButtonLink></div>
+              <div className="mt-5 space-y-2">
+                <EnrollButton c={c} size="sm" />
+                <ButtonLink href={`/courses/${c.slug}`} size="sm" tone="ghost" className="w-full">Details</ButtonLink>
+              </div>
             </Card>
           ))}
         </div>
@@ -424,7 +431,7 @@ export const WaitlistPage: React.FC = () => {
   const [params] = useSearchParams();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
-  const [course, setCourse] = useState(params.get("course") || "");
+  const [course, setCourse] = useState(params.get("program") || params.get("course") || "");
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
@@ -581,7 +588,12 @@ export const CheckoutPage: React.FC = () => {
               <p className="text-[18px] font-semibold" style={{ color: "var(--sos-text-1)" }}>{course.title}</p>
               <p className="sos-num text-[22px] font-semibold sos-tabular" style={{ color: "var(--sos-text-1)" }}>{course.price_paise != null ? formatMoney(course.price_paise, course.currency) : "—"}</p>
             </div>
-            {!user ? (
+            {!course.purchasable ? (
+              <>
+                <p className="text-[14px]" style={{ color: "var(--sos-text-2)" }}>{course.title} isn't open for enrolment yet. Join the waitlist and we'll tell you when it opens.</p>
+                <ButtonLink href={`/waitlist?program=${course.slug}`} tone="primary" className="w-full">Join the waitlist</ButtonLink>
+              </>
+            ) : !user ? (
               <ButtonLink href={`/login?next=${encodeURIComponent(`/checkout?course=${slug}`)}`} tone="primary" className="w-full">Sign in to enrol</ButtonLink>
             ) : (
               <>

@@ -12,6 +12,8 @@ const Body = z.object({ courseSlug: z.string().regex(/^[a-z0-9-]{1,80}$/), coupo
 const MSG: Record<string, string> = {
   checkout_off: "Enrolment isn't open yet.",
   not_for_sale: "This program isn't on sale right now.",
+  not_published: "This program isn't open for enrolment yet. Join the waitlist to hear when it opens.",
+  too_few_lessons: "This program isn't open for enrolment yet. Join the waitlist to hear when it opens.",
   already_owned: "You already have access to this program.",
   bad_coupon: "That code isn't valid for this program.",
   total_too_low: "That code brings the total below ₹1. Contact us for complimentary access.",
