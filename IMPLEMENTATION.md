@@ -1,6 +1,6 @@
 # Implementation status
 
-_Last updated 15 Dec 2026 (launch-readiness branch). Items marked “pending apply” are in migrations on this branch that have not yet been applied to the live database._
+_Last updated 15 Dec 2026 (launch-readiness branch). Migrations `checkout_sale_guard` and `staff_require_mfa` are applied to the live database (15 Dec); the matching UI ships when this branch is merged._
 
 Legend: ✅ done & verified · 🟡 built, needs a provider/credentials · ⬜ not started
 
@@ -12,7 +12,7 @@ Legend: ✅ done & verified · 🟡 built, needs a provider/credentials · ⬜ n
 
 ## Database & security
 - ✅ Schema (35 tables), RLS on every table, role table, audit triggers, guards on submissions/profiles
-- ✅ RLS checks in real role contexts (anon, two students, admin with and without MFA) — tests/rls.sql; 15 checks incl. the checkout guard dry-run-passed against live data on 15 Dec (rolled back)
+- ✅ RLS checks in real role contexts (anon, two students, admin with and without MFA) — tests/rls.sql; 22 checks incl. the checkout guard and MFA gate passed against live data on 15 Dec (run in a transaction, rolled back)
 - ✅ Security advisor: one intentional warning (public certificate verification)
 - ✅ 4 programs / 146 planned lessons seeded. Program 01: 24 lessons, only lesson 1 published (free preview; attached video is a 15-second test clip titled “demo”)
 
@@ -24,7 +24,7 @@ Legend: ✅ done & verified · 🟡 built, needs a provider/credentials · ⬜ n
 
 ## Accounts
 - ✅ Sign up (generic responses, no enumeration), sign in, forgot/reset password, safe redirects, sign out
-- 🟡 MFA (TOTP) required for every staff power: database (`has_role`/`is_staff` need `aal2`) + Admin OS enrol/verify screen — pending apply; TOTP must be on in Supabase Auth
+- ✅ MFA (TOTP) required for every staff power: database (`has_role`/`is_staff` need `aal2`) + Admin OS enrol/verify screen; TOTP must be on in Supabase Auth
 - 🟡 `npm run grant-admin -- <email>` to grant staff roles locally (service role) — owner to run for their account
 - 🟡 Demo admin + demo student (`@chantingacademy.test`): still active; to be banned (rows kept for audit) once the owner's admin access is confirmed. No demo login or seed exists in app code
 - ⬜ Social sign-in
@@ -41,8 +41,8 @@ Legend: ✅ done & verified · 🟡 built, needs a provider/credentials · ⬜ n
 
 ## Commerce & playback
 - ✅ Razorpay checkout is live (feature flag `checkout` = on): DB-priced orders, payment signature + capture verification, webhook (paid / failed / refund), entitlement grant and revoke
-- 🟡 Sale guard (pending apply): checkout refuses any course that isn’t `published`, isn’t `sale_enabled`, or has fewer than `min_published_lessons_for_sale` (default 8) published lessons with ready video. Public pages show “Join the waitlist” until it passes. Program 01 set to `sale_enabled = false`
-- 🟡 Fix (pending apply): full-price checkout without a coupon raised an error in `checkout_create_order`
+- ✅ Sale guard (live): checkout refuses any course that isn’t `published`, isn’t `sale_enabled`, or has fewer than `min_published_lessons_for_sale` (default 8) published lessons with ready video. Public pages show “Join the waitlist” until it passes. Program 01 set to `sale_enabled = false`
+- ✅ Fixed: full-price checkout without a coupon raised an error in `checkout_create_order`
 - ⚠️ Coupon `RZPTEST1` (₹1,498 off → ₹1 total) is active with no limits; two unpaid ₹1 orders exist from testing
 - ✅ VdoCipher connected (key confirmed working by the owner); Media Vault uploads direct to VdoCipher
 - ✅ Device limit (2) and one-stream lease enforced in `playback_authorize`
