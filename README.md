@@ -49,11 +49,14 @@ Migrations in `supabase/migrations`, applied in filename order:
 2. `20261203000150_retire_placeholder_catalog` — drops it (guarded: refuses if it holds student data)
 3. `20261203000200_academy_core` — schema, roles, RLS, audit triggers
 4. `20261203000300_seed_curriculum` — 4 programs, 21 modules, 146 **planned** lessons, 30-day Instagram plan, feature flags
+5. `20261203000400`–`000600` — Director's Room & playback, public business settings, live checkout
+6. `20261215000100_checkout_sale_guard` — sale guard, `course_sale_status()`, Program 01 off sale
+7. `20261215000200_staff_require_mfa` — staff powers need an aal2 session
 RLS tests: `tests/rls.sql` (run in a transaction; it rolls back).
 
 ## Security notes
 Roles live in `user_roles` (never user metadata). Notebooks are private even from staff. Audit log is append-only via triggers.
-Checkout and protected playback are off (`feature_flags`) and their endpoints return 503 until the providers are verified.
+Checkout and protected playback are live (`feature_flags`). Checkout only accepts a course the database sale guard allows (published, on sale, enough published lessons with ready video — `course_sale_status()`); endpoints still return 503 if their server secrets are missing.
 `verify_certificate()` is intentionally callable without sign-in: exact code → name, course, date, valid.
 
 ## Visual provenance
