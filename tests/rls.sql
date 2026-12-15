@@ -68,6 +68,20 @@ insert into r select 'checkout refuses too few ready lessons', (select res->>'er
 insert into r select 'checkout allows a published course that meets the minimum',
   (select (res->>'ok')::boolean or (res->>'error') = 'not_for_sale' and private.ready_lesson_count((select id from public.courses where slug = 'ai-film-foundations')) = 0 from g where step = 'passes');
 
+-- ───────────── staff need an MFA (aal2) session
+insert into public.user_roles (user_id, role) values ('00000000-0000-0000-0000-00000000000b', 'super_admin');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated","aal":"aal1"}',true);
+insert into r select 'admin without MFA can still see own role row (for the MFA screen)', (select count(*) from public.user_roles where user_id = '00000000-0000-0000-0000-00000000000b') = 1;
+insert into r select 'admin without MFA reads no audit log', (select count(*) from public.audit_logs) = 0;
+insert into r select 'admin without MFA reads no other student note', (select count(*) from public.student_notes) = 0;
+do $$ begin begin update public.feature_flags set enabled = enabled where key = 'checkout'; insert into r values ('admin without MFA cannot change feature flags', not found); exception when others then insert into r values ('admin without MFA cannot change feature flags', true); end; end $$;
+do $$ begin begin insert into public.user_roles values ('00000000-0000-0000-0000-00000000000a','content_editor'); insert into r values ('admin without MFA cannot grant roles', false); exception when others then insert into r values ('admin without MFA cannot grant roles', true); end; end $$;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated","aal":"aal2"}',true);
+do $$ begin update public.feature_flags set enabled = enabled where key = 'checkout'; insert into r values ('admin with MFA can change feature flags', found); end $$;
+insert into r select 'admin with MFA can read audit log', (select count(*) from public.audit_logs) > 0;
+reset role;
+
 -- ───────────── student B
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}',true);

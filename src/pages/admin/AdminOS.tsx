@@ -13,6 +13,7 @@ import { db } from "../../lib/supabase";
 import { formatDate, formatDateTime, formatMoney, plural } from "../../lib/format";
 import { useSeo } from "../public/PublicLayout";
 import { academyApi } from "../../design-system/ProtectedPlayer";
+import { MfaGate, useAdminGate } from "./MfaGate";
 
 // ───────────────────────────────────────────── helpers
 function useQuery<T>(fn: () => PromiseLike<{ data: T | null; error: any }>, deps: React.DependencyList = []) {
@@ -62,12 +63,18 @@ const RoleGate: React.FC<{ role: Role; children: React.ReactNode }> = ({ role, c
 
 // ───────────────────────────────────────────── layout
 export const AdminLayout: React.FC = () => {
-  const { ready, user, isStaff, profile, signOut, roles } = useAuth();
+  const { ready, user, isStaff, profile, signOut, roles, session } = useAuth();
   const loc = useLocation();
   const nav = useNavigate();
   useSeo("Academy Admin", undefined, true);
+  // Staff powers need an MFA (aal2) session — enforced in the database, mirrored here.
+  const mfa = useAdminGate({ ready, signedIn: !!user, isStaff, sessionKey: session?.access_token });
   if (!ready) return <Loading />;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />;
+  if (isStaff && mfa.error) return <div className="p-8 max-w-xl mx-auto"><ErrorState title="Two-step verification" message={mfa.error} onRetry={mfa.refresh} /></div>;
+  if (mfa.gate === "loading" && isStaff) return <Loading />;
+  if (mfa.gate === "mfa_enrol" || mfa.gate === "mfa_verify")
+    return <MfaGate mode={mfa.gate} email={user.email} onDone={() => void mfa.refresh()} onSignOut={async () => { await signOut(); nav("/"); }} />;
   if (!isStaff) return <div className="p-8 max-w-xl mx-auto"><EmptyState icon={<Shield className="w-5 h-5" />} title="Admin access only" body="This account doesn't have an Academy staff role." action={<ButtonLink href="/learn">Go to my learning</ButtonLink>} /></div>;
 
   const groups: NavGroup[] = [

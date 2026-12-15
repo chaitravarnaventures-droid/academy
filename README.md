@@ -18,7 +18,26 @@ npm run dev         # local dev (needs .env.local — see .env.example)
 npm test            # unit tests (entitlements, pricing, completion, signatures)
 npm run build       # typecheck + production build
 npm run seed:sql    # regenerate the curriculum seed migration from src/content/curriculum.ts
+npm run grant-admin -- <email> [--role …] [--dry-run]   # grant a staff role (local only, service role)
 ```
+
+## Admin access
+Staff roles live in `user_roles`. Grant one from your own machine with the service-role key (never commit it, never deploy it):
+```
+# .env.local (git-ignored) or the shell:
+#   VITE_SUPABASE_URL=https://lkbvknfpaniyivmpiqhl.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY=<Supabase → Project settings → API → service_role>
+npm run grant-admin -- you@example.com              # super_admin (default)
+npm run grant-admin -- editor@example.com --role content_editor
+npm run grant-admin -- you@example.com --dry-run    # show what would change
+```
+The account must exist first (sign up and confirm the email). The script refuses any other Supabase project, prints only a masked email,
+and the grant is recorded in the audit log.
+
+**MFA is required for staff.** Every staff check in the database (`private.has_role`, `private.is_staff`) also requires an `aal2` session
+(migration `20261215000200_staff_require_mfa`). A staff account signed in with only a password has student powers; Admin OS shows an
+"authenticator app" enrolment/verification screen until the session is upgraded. TOTP must be enabled in Supabase → Authentication → Multi-factor.
+Lost authenticator: remove the factor in Supabase → Authentication → Users → (user) → MFA factors, then enrol again.
 
 ## Environment
 Browser (public): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (Academy project only — the client refuses any other project).
